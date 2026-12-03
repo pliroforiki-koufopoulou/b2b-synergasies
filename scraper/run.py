@@ -15,11 +15,19 @@ from zoneinfo import ZoneInfo
 SB_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 UA = "b2b-synergasies/1.0 (+https://github.com/pliroforiki-koufopoulou/b2b-synergasies)"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
-REGIONS = {"αττικ": "37.60,23.30,38.35,24.10", "θεσσα": "40.50,22.75,40.75,23.10", "πατρα": "38.15,21.65,38.33,21.85", "ηρακλ": "35.25,25.00,35.38,25.25",
-           "λαρισ": "39.58,22.35,39.69,22.48", "βολος": "39.32,22.88,39.42,23.00", "ιωανν": "39.60,20.78,39.72,20.92", "χανια": "35.46,23.95,35.55,24.10",
-           "καβαλ": "40.90,24.35,40.97,24.46", "καλαμ": "37.00,22.06,37.08,22.16", "ροδος": "36.38,28.16,36.47,28.26", "χαλκι": "38.43,23.56,38.50,23.66"}
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+CACHE_DAYS = 7
+REGIONS = {"αττικ": ("attica", "37.60,23.30,38.35,24.10"), "θεσσα": ("thessaloniki", "40.50,22.75,40.75,23.10"), "πατρα": ("patra", "38.15,21.65,38.33,21.85"),
+           "ηρακλ": ("heraklion", "35.25,25.00,35.38,25.25"), "λαρισ": ("larisa", "39.58,22.35,39.69,22.48"), "βολος": ("volos", "39.32,22.88,39.42,23.00"),
+           "ιωανν": ("ioannina", "39.60,20.78,39.72,20.92"), "χανια": ("chania", "35.46,23.95,35.55,24.10"), "καβαλ": ("kavala", "40.90,24.35,40.97,24.46"),
+           "καλαμ": ("kalamata", "37.00,22.06,37.08,22.16"), "ροδος": ("rhodes", "36.38,28.16,36.47,28.26"), "χαλκι": ("chalkida", "38.43,23.56,38.50,23.66")}
 ATHENS = ZoneInfo("Europe/Athens")
+
+
+class SourceDown(RuntimeError):
+    """Η πηγή δεν απάντησε. Είναι προσωρινό, άρα η αναζήτηση μένει σε αναμονή και ξαναδοκιμάζεται."""
+
 
 EXCLUDE_KINDS = {"government", "diplomatic", "political_party", "association", "ngo", "educational_institution", "religion", "union", "foundation",
                  "charity", "quango", "administrative", "politician", "research", "coworking", "visa", "water_utility", "forestry", "harbour_master"}
@@ -83,17 +91,41 @@ def set_status(**kw):
 
 
 def overpass(bbox):
-    q = f"""[out:json][timeout:150];(nwr["office"]({bbox});nwr["man_made"="works"]["name"]({bbox});nwr["industrial"]["name"]({bbox}););out tags center;"""
+    q = f"""[out:json][timeout:110];(nwr["office"]({bbox});nwr["man_made"="works"]["name"]({bbox});nwr["industrial"]["name"]({bbox}););out tags center;"""
     body = urllib.parse.urlencode({"data": q}).encode()
-    last = ""
-    for ep in OVERPASS:
-        for _ in range(2):
+    for rnd in range(2):
+        for ep in OVERPASS:
             try:
-                return json.loads(http(ep, data=body, timeout=200))["elements"]
+                data = json.loads(http(ep, data=body, timeout=120))
+                if isinstance(data.get("elements"), list) and data["elements"]:
+                    return data["elements"]
+                print("Κενή απάντηση από", ep)
             except Exception as e:
-                last = f"{ep}: {str(e)[:100]}"
-                time.sleep(8)
-    raise RuntimeError("Το OpenStreetMap δεν απάντησε. " + last)
+                print("Δεν απάντησε:", ep, str(e)[:100])
+            time.sleep(6)
+        time.sleep(20)
+    raise SourceDown("Το OpenStreetMap δεν απάντησε αυτή τη στιγμή.")
+
+
+def region_candidates(slug, bbox):
+    """Παίρνει τις εταιρείες της περιοχής. Κρατά αντίγραφο στη βάση για 7 ημέρες, ώστε μια βλάβη της πηγής να μη σταματά την αναζήτηση."""
+    row = sb(f"osm_cache?region=eq.{slug}&select=fetched_at,data")
+    age = None
+    if row:
+        age = (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(row[0]["fetched_at"])).days
+        if age < CACHE_DAYS:
+            print(f"{slug}: από το αντίγραφο ({age} ημερών)")
+            return row[0]["data"]
+    try:
+        data = candidates(overpass(bbox))
+    except SourceDown:
+        if row:
+            print(f"{slug}: η πηγή δεν απάντησε, χρησιμοποιείται παλιότερο αντίγραφο ({age} ημερών)")
+            return row[0]["data"]
+        raise
+    sb("osm_cache?on_conflict=region", "POST", {"region": slug, "fetched_at": dt.datetime.now(dt.timezone.utc).isoformat(), "data": data},
+       prefer="resolution=merge-duplicates,return=minimal")
+    return data
 
 
 def candidates(elements):
@@ -184,7 +216,7 @@ def final(r, search):
             "source": "osm", "region": search.get("region") or "Αττική", "search_id": search["id"], "found_at": today, "events": [{"t": today, "text": "Βρέθηκε από την αναζήτηση: " + search["name"]}]}
 
 
-def region_bbox(text):
+def region_of(text):
     p = plain(text or "αττικη")
     for k, v in REGIONS.items():
         if k in p:
@@ -229,14 +261,16 @@ def main():
     def already(k):
         return k in known or k in crm_keys or any(len(c) >= 6 and (k.startswith(c) or c.startswith(k)) for c in crm_keys if len(k) >= 6)
 
-    cache, total = {}, 0
+    cache, total, failed = {}, 0, False
+    status = (sb("config?key=eq.scraper_status&select=value") or [{"value": {}}])[0]["value"]
     for s in todo:
         try:
-            bbox = region_bbox(s.get("region"))
-            if not bbox:
+            reg = region_of(s.get("region"))
+            if not reg:
                 raise RuntimeError("Η περιοχή δεν υποστηρίζεται ακόμα. Διάλεξε μία από τη λίστα του dashboard.")
+            slug, bbox = reg
             if bbox not in cache:
-                cache[bbox] = candidates(overpass(bbox))
+                cache[bbox] = region_candidates(slug, bbox)
             want = max(1, min(40, int(s.get("max_results") or 15)))
             pool = [r for r in cache[bbox] if matches(r, s) and not already(r["key"]) and (r["website"] or r["phone"])]
             pool.sort(key=base_score, reverse=True)
@@ -250,11 +284,22 @@ def main():
             sb(f"searches?id=eq.{s['id']}", "PATCH", {"pending": False, "last_run": now.isoformat(), "last_found": len(rows), "last_error": None}, prefer="return=minimal")
             total += len(rows)
             print(f"{s['name']}: {len(rows)} νέες εταιρείες από {len(pool)} που ελέγχθηκαν")
+        except SourceDown as e:
+            tries = int(status.get("source_failures") or 0) + 1
+            status["source_failures"] = tries
+            keep = tries < 4
+            msg = str(e) + (" Θα ξαναδοκιμάσει μόνο του σε 15 λεπτά περίπου." if keep else " Απέτυχε 4 φορές στη σειρά. Δοκίμασε ξανά αργότερα.")
+            print(f"{s['name']}: {msg}")
+            sb(f"searches?id=eq.{s['id']}", "PATCH", {"pending": keep, "last_error": msg}, prefer="return=minimal")
+            failed = True
         except Exception as e:
             msg = str(e)[:200]
             print(f"{s['name']}: ΣΦΑΛΜΑ {msg}")
             sb(f"searches?id=eq.{s['id']}", "PATCH", {"pending": False, "last_run": now.isoformat(), "last_found": 0, "last_error": msg}, prefer="return=minimal")
-    set_status(last_run=now.isoformat(timespec="minutes"), last_found=total, last_searches=len(todo))
+    if failed:
+        set_status(source_failures=status.get("source_failures", 1))
+    else:
+        set_status(last_run=now.isoformat(timespec="minutes"), last_found=total, last_searches=len(todo), source_failures=0)
     return 0
 
 
