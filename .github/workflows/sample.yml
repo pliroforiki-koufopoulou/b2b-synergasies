@@ -1,25 +1,25 @@
-name: Δοκιμή πηγών
+name: Δείγμα scraper (Διαύγεια)
 on:
   workflow_dispatch:
   push:
-    paths: ["scraper/probe.py", ".github/workflows/probe.yml"]
+    paths: ["scraper/diavgeia.py", ".github/workflows/sample.yml"]
 permissions:
   contents: write
 jobs:
-  probe:
+  sample:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: mkdir -p out && python scraper/probe.py out/probe.json
-      - name: Αποθήκευση αποτελέσματος σε ξεχωριστό κλάδο
+      - run: mkdir -p out && python scraper/diavgeia.py --months 24 --limit 40 --out out/sample.json
+      - name: Αποθήκευση δείγματος σε ξεχωριστό κλάδο
         run: |
           cd out
           git init -q -b scraper-output
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -q -m "Αποτέλεσμα δοκιμής πηγών"
+          git add -A && git commit -q -m "Δείγμα scraper"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" scraper-output
