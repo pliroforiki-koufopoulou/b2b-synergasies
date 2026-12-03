@@ -12,7 +12,7 @@
 :root{
   --bg:#f3f5f9; --surface:#ffffff; --surface-2:#e9edf4; --line:#d5dbe6;
   --ink:#141a26; --ink-2:#56607a; --accent:#1b4fd8; --accent-ink:#ffffff; --accent-soft:#e2eafc;
-  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+  --flt:#f1e3c2; --flt-line:#c9a964; --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
   --f1:#84b9f3; --f2:#519ced; --f3:#257de0; --f4:#1b64be; --f5:#0f4a96;
   --display:"Commissioner","Segoe UI",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
@@ -20,13 +20,13 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){ color-scheme:dark;
     --bg:#10141c; --surface:#191e29; --surface-2:#232a38; --line:#323b4d;
-    --ink:#eef1f7; --ink-2:#a2abc0; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
+    --ink:#eef1f7; --ink-2:#a2abc0; --flt:#4d4022; --flt-line:#a8894a; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
     --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
     --f1:#1757ac; --f2:#2370cd; --f3:#338ced; --f4:#6aabf1; --f5:#9dc8f7; }
 }
 :root[data-theme="dark"]{ color-scheme:dark;
   --bg:#10141c; --surface:#191e29; --surface-2:#232a38; --line:#323b4d;
-  --ink:#eef1f7; --ink-2:#a2abc0; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
+  --ink:#eef1f7; --ink-2:#a2abc0; --flt:#4d4022; --flt-line:#a8894a; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
   --f1:#1757ac; --f2:#2370cd; --f3:#338ced; --f4:#6aabf1; --f5:#9dc8f7; }
 *{box-sizing:border-box}
@@ -65,6 +65,7 @@ main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 .tw{overflow-x:auto}
 table.ft th{vertical-align:top;white-space:normal}
+table.ft th select.on{background:var(--flt);border-color:var(--flt-line);font-weight:600}
 table.ft th select{display:block;margin-top:5px;padding:3px 6px;font-size:12.5px;font-weight:400;color:var(--ink);max-width:150px}
 th{font:600 12.5px var(--body);color:var(--ink-2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -262,7 +263,7 @@ function render(){
   if(S.dbState==="loading"){m.innerHTML='<p class="empty">Φόρτωση δεδομένων…</p>';return;}
   const warn=S.allowed===false?'<div class="warnbox">Συνδέθηκες, αλλά το email σου δεν είναι στη λίστα όσων έχουν πρόσβαση, γι\' αυτό δεν βλέπεις δεδομένα. Ζήτησε να προστεθεί.</div>':S.dbState==="off"?'<div class="warnbox">Δεν υπάρχει σύνδεση με τη βάση. Τα δεδομένα μπορεί να μην είναι τα τελευταία. Κάνε ανανέωση της σελίδας.</div>':"";
   m.innerHTML=warn+({synopsi:vSummary,"nees-etaireies":vProspects,email:vEmails,anazitiseis:vSearches,"anoixtes-prosfores":vCrm,odigos:vGuide}[S.view]||vSummary)();
-  Object.keys(S.pf).forEach(k=>{if(k==="q")return;const n=$("#pf-"+k);if(n){n.value=S.pf[k];if(n.value!==S.pf[k]){S.pf[k]=k==="status"?"active":"";n.value=S.pf[k];}}});
+  Object.keys(S.pf).forEach(k=>{if(k==="q")return;const n=$("#pf-"+k);if(n){n.value=S.pf[k];if(n.value!==S.pf[k]){S.pf[k]=k==="status"?"active":"";n.value=S.pf[k];}n.classList.toggle("on",k==="status"?S.pf[k]!=="active":!!S.pf[k]);}});
   drawPanel();
 }
 function head(t,p,extra){return `<div class="head"><div><h2>${t}</h2><p>${p}</p></div>${extra||""}</div>`;}
@@ -423,7 +424,7 @@ function vGuide(){
     <li>Εταιρείες που υπάρχουν ήδη στο CRM ή έχουν βρεθεί ξανά δεν ξαναμπαίνουν. Δημόσιοι φορείς, σύλλογοι και εκπαιδευτήρια εξαιρούνται.</li></ol></div>
   <div class="card"><h3>3. Βαθμός και στοιχεία</h3><p>Κάθε εταιρεία παίρνει βαθμό 0-100: η ιστοσελίδα ανοίγει 25, υπάρχει τηλέφωνο 15, υπάρχει email 15, είναι εταιρεία και όχι μικρό επαγγελματικό γραφείο 15, η ιστοσελίδα έχει ενότητα για θέσεις εργασίας ή προσωπικό 15, κλάδος με ομάδες γραφείου 15. Από 70 και πάνω εμφανίζεται με μπλε φόντο. Οι εταιρείες πληροφορικής μπαίνουν σε ξεχωριστό κλάδο «Πληροφορική (χαμηλή προτεραιότητα)» και ο βαθμός τους δεν ξεπερνά το 40, γιατί σπάνια ζητούν εκπαίδευση σε Excel και Office.</p><p>Ο βαθμός δεν δείχνει αν η εταιρεία θέλει εκπαίδευση. Δείχνει πόσο εύκολο είναι να επικοινωνήσεις και πόσο πιθανό είναι να έχει ομάδα. Το μέγεθος της εταιρείας δεν είναι γνωστό. Τα στοιχεία του OpenStreetMap τα συμπληρώνουν εθελοντές, γι' αυτό επιβεβαίωσε τηλέφωνο και email πριν από την επαφή.</p></div>
   <div class="card"><h3>4. Έλεγχος εταιρείας και πρώτη επαφή</h3><ol>
-    <li>Στις «Νέες εταιρείες» κάθε στήλη έχει λίστα φίλτρου: βαθμός, περιοχή, είδος, κλάδος, τηλέφωνο, email, ιστοσελίδα, πρώτη επαφή, κατάσταση και ημερομηνία αναζήτησης. Τα φίλτρα συνδυάζονται. Το «Καθαρισμός φίλτρων» τα μηδενίζει.</li>
+    <li>Στις «Νέες εταιρείες» κάθε στήλη έχει λίστα φίλτρου: βαθμός, περιοχή, είδος, κλάδος, τηλέφωνο, email, ιστοσελίδα, πρώτη επαφή, κατάσταση και ημερομηνία αναζήτησης. Τα φίλτρα συνδυάζονται. Όποιο φίλτρο είναι ενεργό παίρνει μπεζ χρώμα για να ξεχωρίζει. Το «Καθαρισμός φίλτρων» τα μηδενίζει.</li>
     <li>Πάτα μια γραμμή. Ανοίγει πλαίσιο δεξιά με στοιχεία, ευρήματα του ελέγχου και πηγές.</li>
     <li>Διάλεξε «Τηλέφωνο πρώτα» ή «Απευθείας email». Το διαφημιστικό email χωρίς συγκατάθεση έχει νομικό ρίσκο, γι' αυτό η επιλογή είναι δική σου για κάθε εταιρεία.</li>
     <li>Στο «Επόμενο βήμα» σημείωσε τι έγινε (π.χ. «Έγινε τηλέφωνο», «Δεν ταιριάζει»).</li>
@@ -437,6 +438,7 @@ function vGuide(){
   <div class="card"><h3>7. Σύνοψη και KPIs</h3><p>Πάνω βλέπεις τι περιμένει ενέργεια. Από κάτω: εταιρείες σε επαφή, email που στάλθηκαν, ποσοστό απάντησης, αποδοχή προσφορών, ημέρες ως την απάντηση, νέες συνεργασίες. Δίπλα σε κάποια υπάρχει το ιστορικό του CRM για σύγκριση.</p></div>
   <div class="card"><h3>Πού βρίσκονται τα δεδομένα</h3><p>Η σελίδα φιλοξενείται στο GitHub και δεν περιέχει δεδομένα. Τα δεδομένα είναι σε βάση Supabase στην ΕΕ και φορτώνονται μόνο μετά τη σύνδεση. Η οθόνη ανανεώνεται μόνη της κάθε λεπτό και όταν επιστρέφεις στην καρτέλα.</p></div>
   <div class="card"><h3>Τι άλλαξε</h3><ul>
+    <li>03/12/2026 (ε): τα ενεργά φίλτρα στις «Νέες εταιρείες» παίρνουν μπεζ χρώμα.</li>
     <li>03/12/2026 (δ): φίλτρα με λίστα σε κάθε στήλη των «Νέων εταιρειών» και νέα στήλη «Περιοχή». Το «Βρέθηκε» έγινε «Ημ. αναζήτησης». Προστέθηκαν δέκα ακόμα πόλεις στις αναζητήσεις. Οι εταιρείες πληροφορικής πήγαν σε κλάδο χαμηλής προτεραιότητας. Εξαιρούνται πλέον ιατρεία, ενώσεις και ταμεία.</li>
     <li>03/12/2026 (γ): η «Αναζήτηση τώρα» ξεκινά αμέσως τον μηχανισμό αντί να περιμένει τον έλεγχο των 15 λεπτών. Η οθόνη ανανεώνεται κάθε 15 δευτερόλεπτα όσο τρέχει αναζήτηση.</li>
     <li>03/12/2026 (β): συνδέθηκε ο μηχανισμός αναζήτησης με πηγή το OpenStreetMap. Νέες στήλες στις «Νέες εταιρείες» (είδος, τηλέφωνο, email, ιστοσελίδα). Νέα κάρτα «Κατάσταση μηχανισμού» και νέα φόρμα αναζήτησης με λέξεις-κλειδιά. Ο βαθμός υπολογίζεται με νέους κανόνες.</li>
