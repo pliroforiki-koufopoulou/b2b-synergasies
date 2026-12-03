@@ -1,0 +1,30 @@
+name: Αναζήτηση εταιρειών
+on:
+  workflow_dispatch:
+    inputs:
+      weekly:
+        description: "Τρέξε τώρα και τις εβδομαδιαίες αναζητήσεις"
+        type: boolean
+        default: false
+  schedule:
+    # Κάθε 15 λεπτά ελέγχει αν πατήθηκε «Αναζήτηση τώρα». Τη Δευτέρα τρέχει και τις εβδομαδιαίες.
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: scraper
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scraper/run.py
+        env:
+          SUPABASE_URL: https://kqsuzhroslhputfflxgv.supabase.co
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          FORCE_WEEKLY: ${{ inputs.weekly && '1' || '0' }}
