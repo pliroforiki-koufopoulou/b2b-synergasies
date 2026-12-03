@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B2B Συνεργασίες Κουφόπουλου</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: αριστερή στήλη πλοήγησης, δεξιά μία προβολή τη φορά. Πρώτα ό,τι θέλει ενέργεια, μετά οι αριθμοί. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#e9edf4; --line:#d5dbe6;
+  --ink:#141a26; --ink-2:#56607a; --accent:#1b4fd8; --accent-ink:#ffffff; --accent-soft:#e2eafc;
+  --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac;
+  --f1:#84b9f3; --f2:#519ced; --f3:#257de0; --f4:#1b64be; --f5:#0f4a96;
+  --display:"Commissioner","Segoe UI",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark;
+    --bg:#10141c; --surface:#191e29; --surface-2:#232a38; --line:#323b4d;
+    --ink:#eef1f7; --ink-2:#a2abc0; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
+    --f1:#1757ac; --f2:#2370cd; --f3:#338ced; --f4:#6aabf1; --f5:#9dc8f7; }
+}
+:root[data-theme="dark"]{ color-scheme:dark;
+  --bg:#10141c; --surface:#191e29; --surface-2:#232a38; --line:#323b4d;
+  --ink:#eef1f7; --ink-2:#a2abc0; --accent:#7ea2ff; --accent-ink:#0c1326; --accent-soft:#1f2c4d;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b;
+  --f1:#1757ac; --f2:#2370cd; --f3:#338ced; --f4:#6aabf1; --f5:#9dc8f7; }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--body);}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:20px;font-weight:700}
+h2{font-size:22px;font-weight:700}
+h3{font-size:15px;font-weight:600}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+nav{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+nav .brand{padding:0 8px 14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+nav .brand small{color:var(--ink-2);display:block;font-size:12.5px}
+nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--surface-2)}
+nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.badge{background:var(--accent);color:var(--accent-ink);border-radius:10px;font-size:12px;font-weight:600;padding:1px 8px;font-variant-numeric:tabular-nums}
+nav .foot{margin-top:auto;color:var(--ink-2);font-size:12.5px;padding:8px}
+main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--ink-2);max-width:65ch}
+.grid{display:grid;gap:14px}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile .n{font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile .l{color:var(--ink-2);font-size:13px}
+.tile .s{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.todo a{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:12px 14px}
+.todo a.on{border-left-color:var(--serious)}
+.todo a b{font:700 22px var(--display);font-variant-numeric:tabular-nums;display:block}
+.todo a span{font-size:13px;color:var(--ink-2)}
+.note{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.warnbox{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tw{overflow-x:auto}
+th{font:600 12.5px var(--body);color:var(--ink-2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:12.5px;white-space:nowrap;background:var(--surface)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--ink-2);display:inline-block}
+.pill.good i{background:var(--good)} .pill.warn i{background:var(--warn)} .pill.crit i{background:var(--crit)} .pill.act i{background:var(--accent)} .pill.ser i{background:var(--serious)}
+.score{display:inline-block;min-width:38px;text-align:center;font:600 14px var(--display);border-radius:6px;padding:2px 6px;background:var(--surface-2);font-variant-numeric:tabular-nums}
+.score.hi{background:var(--accent);color:var(--accent-ink)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=password],input[type=number],input[type=date],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+textarea{width:100%;min-height:190px;resize:vertical;line-height:1.5}
+label{font-size:13px;color:var(--ink-2);display:grid;gap:4px}
+button,.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-block}
+button:hover,.btn:hover{background:var(--surface-2)}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.pri:hover{filter:brightness(1.08);background:var(--accent)}
+button.danger{color:var(--crit)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.mail{display:grid;gap:10px;margin-bottom:14px}
+.mail .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.mail .meta{color:var(--ink-2);font-size:13px}
+.mail input.subj{width:100%;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(0,0,0,.18);padding:20px;overflow-y:auto;z-index:20;display:grid;gap:14px;align-content:start}
+.panel[hidden]{display:none}
+.panel dl{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;margin:0;font-size:14px}
+.panel dt{color:var(--ink-2)} .panel dd{margin:0;overflow-wrap:anywhere}
+.panel ul{margin:0;padding-left:18px}
+.kv{font-size:13px;color:var(--ink-2)}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{display:flex;gap:6px;align-items:center;color:var(--ink);font-size:14px}
+.empty{color:var(--ink-2);padding:22px;text-align:center}
+/* charts */
+.chart{display:grid;gap:8px;margin-top:10px}
+.hb{display:grid;grid-template-columns:150px 1fr 54px;gap:10px;align-items:center;font-size:13px}
+.hb .track{height:14px;display:flex;gap:2px}
+.hb .seg{height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.stack .seg{border-radius:0}
+.stack .seg:last-child{border-radius:0 4px 4px 0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;padding:5px 8px;border-radius:6px;z-index:40;display:none;max-width:260px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;z-index:50;display:none;font-size:14px}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:10px}
+  nav .brand{width:100%;border:0;margin:0;padding:0 6px 4px} nav .foot{display:none}
+  .hb{grid-template-columns:96px 1fr 44px}
+}
+@media (prefers-reduced-motion:no-preference){ .panel{animation:in .15s ease-out} @keyframes in{from{transform:translateX(16px);opacity:.6}to{transform:none;opacity:1}} }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav id="nav">
+    <div class="brand"><h1>B2B Συνεργασίες</h1><small>Πληροφορική Κουφόπουλου</small></div>
+  </nav>
+  <main id="main"><p class="empty">Φόρτωση δεδομένων…</p></main>
+</div>
+<div id="panel" class="panel" hidden></div>
+<div id="tip"></div><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+const SB_URL="https://kqsuzhroslhputfflxgv.supabase.co",SB_KEY="sb_publishable_BN0N152AFIAMtIeV4ujiKg_mQyrAEJ5";
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmtD=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"-";
+const eur=n=>Math.round(n).toLocaleString("el-GR")+" €";
+const pct=(a,b)=>b?Math.round(100*a/b)+"%":"-";
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+
+const VIEWS=[["synopsi","Σύνοψη"],["nees-etaireies","Νέες εταιρείες"],["email","Email"],["anazitiseis","Αναζητήσεις"],["anoixtes-prosfores","Ανοιχτές προσφορές"],["odigos","Οδηγός χρήσης"]];
+const EMPTY={exported:"",names:[],open:[],offers_by_year:[],revenue_by_year:[],sector_rev:[],paid:0};
+const ST={new:["Νέα","act"],approved:["Εγκρίθηκε για επαφή","act"],called:["Έγινε τηλέφωνο","warn"],emailed:["Στάλθηκε email","warn"],replied:["Απάντησε","good"],offer:["Στάλθηκε προσφορά","ser"],won:["Έκλεισε συνεργασία","good"],lost:["Χάθηκε","crit"],skipped:["Δεν ταιριάζει",""]};
+const CONTACTED=["called","emailed","replied","offer","won","lost"];
+const EST={draft:"Προς έγκριση",approved:"Εγκεκριμένα, δεν στάλθηκαν",sent:"Σταλμένα",rejected:"Απορρίφθηκαν"};
+const KINDS=["Πρώτη επαφή","Μετά από τηλέφωνο","Εκπαιδευτική προσφορά","Υπενθύμιση"];
+const REPLIES=["Ενδιαφέρεται","Ζήτησε προσφορά","Αποδέχτηκε","Θα το δει αργότερα","Απέρριψε","Ζήτησε να μη λαμβάνει μηνύματα"];
+const SECTORS=["Μεταφορές, Ναυτιλία & Ταξίδια","Εστίαση & Τρόφιμα","Ενέργεια, Κατασκευή & Βιομηχανία","Υγεία & Φάρμακο","Ξενοδοχεία & Λιανική","Επαγγελματικές υπηρεσίες","ΜΚΟ & Δημόσιοι φορείς"];
+const OPEN=["Χωρίς αποτέλεσμα","Δεν απάντησε","Θα το κάνει αργότερα"];
+
+const S={view:"synopsi",crm:EMPTY,prospects:[],emails:[],searches:[],settings:{},db:null,sample:null,dbState:"loading",
+  pf:{status:"active",sector:"",q:""},ef:"draft",cq:"",panel:null,busy:false,searching:false,session:null,allowed:null,recover:false,authMsg:""};
+
+/* ---------- data ---------- */
+let sb=null;
+const MAP={emails:{to:"to_addr",by:"created_by"},searches:{count:"max_results"}};
+function out(t,o){const m=MAP[t]||{},r={};for(const k in o)r[m[k]||k]=o[k];if(t==="prospects"&&o.name)r.name_key=norm(o.name);return r;}
+function inn(t,o){const m=MAP[t]||{},r={...o};for(const k in m){if(m[k] in r){r[k]=r[m[k]];delete r[m[k]];}}return r;}
+function chk(r){if(r.error)throw r.error;return r;}
+const DB={
+  doc(path){const [t,id]=path.split("/");
+    if(t==="config")return {set:async v=>{chk(await sb.from("config").upsert({key:id,value:v,updated_at:new Date().toISOString()}));await load();}};
+    return {update:async v=>{chk(await sb.from(t).update(out(t,v)).eq("id",id));await load();},delete:async()=>{chk(await sb.from(t).delete().eq("id",id));await load();}};},
+  collection(t){return {add:async v=>{const r=chk(await sb.from(t).insert(out(t,v)).select("id").single());await load();return {id:r.data.id};}};}
+};
+let loading=false;
+async function load(){
+  if(!sb||!S.session||loading)return;loading=true;
+  try{
+    const al=await sb.rpc("am_i_allowed");S.allowed=al.error?null:!!al.data;
+    const [p,e,sr,oo,cf]=await Promise.all([sb.from("prospects").select("*").limit(5000),sb.from("emails").select("*").limit(5000),sb.from("searches").select("*").order("created_at"),sb.from("open_offers").select("*"),sb.from("config").select("*")]);
+    [p,e,sr,oo,cf].forEach(chk);
+    S.prospects=p.data.map(x=>inn("prospects",x));S.emails=e.data.map(x=>inn("emails",x));S.searches=sr.data.map(x=>inn("searches",x));
+    const c={};cf.data.forEach(r=>c[r.key]=r.value);
+    S.settings=c.settings||{};
+    S.crm={...EMPTY,...(c.crm||{}),open:oo.data.map(x=>({...x,date:x.offer_date}))};
+    S.dbState="ok";S.db=DB;
+  }catch(err){S.dbState="off";}
+  loading=false;safeRender();
+}
+async function boot(){
+  drawNav();
+  if(!window.supabase){S.dbState="off";S.authMsg="Δεν φορτώθηκε η βιβλιοθήκη σύνδεσης. Έλεγξε τη σύνδεσή σου στο internet και κάνε ανανέωση.";render();return;}
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  sb.auth.onAuthStateChange((evt,session)=>{
+    S.session=session;if(evt==="PASSWORD_RECOVERY")S.recover=true;
+    if(!session){S.db=null;S.allowed=null;S.prospects=[];S.emails=[];S.searches=[];S.crm=EMPTY;S.dbState="loading";}
+    render();if(session)setTimeout(load,0);
+  });
+  window.addEventListener("focus",()=>{if(S.session&&!editing())load();});
+  setInterval(()=>{if(S.session&&!editing()&&document.visibilityState==="visible")load();},60000);
+}
+async function auth(kind){
+  const email=($("#a-email")||{}).value?.trim().toLowerCase()||"",pw=($("#a-pw")||{}).value||"",here=location.origin+location.pathname;
+  let r;S.authMsg="";
+  try{
+    if(kind==="newpw"){if(pw.length<8){S.authMsg="Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.";render();return;}r=await sb.auth.updateUser({password:pw});if(!r.error){S.recover=false;toast("Ο νέος κωδικός αποθηκεύτηκε.");}}
+    else if(!email){S.authMsg="Γράψε το email σου.";render();return;}
+    else if(kind==="reset"){r=await sb.auth.resetPasswordForEmail(email,{redirectTo:here});if(!r.error)S.authMsg="Σου στείλαμε email με σύνδεσμο για νέο κωδικό.";}
+    else if(pw.length<8){S.authMsg="Ο κωδικός θέλει τουλάχιστον 8 χαρακτήρες.";render();return;}
+    else if(kind==="in"){r=await sb.auth.signInWithPassword({email,password:pw});}
+    else{r=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:here}});if(!r.error&&!r.data.session)S.authMsg="Σου στείλαμε email επιβεβαίωσης. Πάτα τον σύνδεσμο που έχει μέσα και μετά συνδέσου εδώ.";}
+    if(r&&r.error)S.authMsg=/Invalid login/i.test(r.error.message)?"Λάθος email ή κωδικός.":/not confirmed/i.test(r.error.message)?"Δεν έχεις επιβεβαιώσει το email σου. Δες τα εισερχόμενά σου.":/rate limit/i.test(r.error.message)?"Πολλές προσπάθειες. Δοκίμασε ξανά σε λίγα λεπτά.":"Δεν ολοκληρώθηκε: "+r.error.message;
+  }catch(e){S.authMsg="Δεν υπάρχει σύνδεση με τον server. Δοκίμασε ξανά.";}
+  render();
+}
+function vLogin(){
+  if(S.recover)return head("Νέος κωδικός","Όρισε τον νέο σου κωδικό.")+`<div class="card" style="max-width:420px"><div class="form" style="grid-template-columns:1fr"><label>Νέος κωδικός (τουλάχιστον 8 χαρακτήρες)<input type="password" id="a-pw" autocomplete="new-password"></label></div>${S.authMsg?`<p class="kv" role="alert">${esc(S.authMsg)}</p>`:""}<div class="row" style="margin-top:12px"><button class="pri" data-act="a-newpw">Αποθήκευση κωδικού</button></div></div>`;
+  return head("Σύνδεση","Το dashboard ανοίγει μόνο σε όσους έχουν εγκριθεί. Την πρώτη φορά πάτα «Δημιουργία λογαριασμού» με το email που έχει δηλωθεί.")+
+  `<div class="card" style="max-width:420px"><div class="form" style="grid-template-columns:1fr">
+    <label>Email<input type="text" id="a-email" autocomplete="username" inputmode="email"></label>
+    <label>Κωδικός (τουλάχιστον 8 χαρακτήρες)<input type="password" id="a-pw" autocomplete="current-password"></label></div>
+    ${S.authMsg?`<p class="kv" role="alert" style="color:var(--ink)">${esc(S.authMsg)}</p>`:""}
+    <div class="row" style="margin-top:12px"><button class="pri" data-act="a-in">Σύνδεση</button><button data-act="a-up">Δημιουργία λογαριασμού</button><button data-act="a-reset">Ξέχασα τον κωδικό</button></div></div>`;
+}
+async function w(fn,ok){
+  if(!S.db){toast("Η αποθήκευση δεν είναι διαθέσιμη σε αυτή την προβολή.");return false;}
+  try{await fn();if(ok)toast(ok);return true;}
+  catch(e){toast(e&&e.code==="invalid_argument"?"Δεν έχεις δικαίωμα αλλαγής ή τα στοιχεία δεν είναι έγκυρα.":"Η αποθήκευση απέτυχε. Δοκίμασε ξανά.");return false;}
+}
+const ev=(p,text)=>[...(p.events||[]),{t:today(),text}].slice(-30);
+const setProspect=(p,patch,text,ok)=>w(()=>S.db.doc("prospects/"+p.id).update({...patch,...(text?{events:ev(p,text)}:{})}),ok);
+
+/* ---------- helpers ---------- */
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",3200);}
+const pill=(st)=>{const x=ST[st]||[st,""];return `<span class="pill ${x[1]}"><i></i>${esc(x[0])}</span>`;};
+const editing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.dataset.keep!=="0";};
+let pend=false;function safeRender(){ if(editing()){pend=true;return;} render(); }
+document.addEventListener("focusout",()=>setTimeout(()=>{if(pend&&!editing()){pend=false;render();}},150));
+const followups=()=>S.emails.filter(e=>e.status==="sent"&&!e.reply&&e.sent_at&&days(e.sent_at,today())>=7);
+const openCrm=()=>S.crm.open||[];
+const norm=x=>String(x||"").toLowerCase().replace(/[^a-zα-ω0-9]/gi,"");
+function target(e){return e.target_type==="crm"?openCrm().find(c=>String(c.id)===String(e.target_id)):S.prospects.find(p=>p.id===e.target_id);}
+
+/* ---------- nav ---------- */
+function drawNav(){
+  const counts={"nees-etaireies":S.prospects.filter(p=>p.status==="new").length,"email":S.emails.filter(e=>e.status==="draft").length,"anazitiseis":S.searches.filter(s=>s.pending).length};
+  const nav=$("#nav");nav.querySelectorAll("a,.foot").forEach(n=>n.remove());
+  (S.session?VIEWS:[]).forEach(([id,label])=>{const a=document.createElement("a");a.href="#"+id;if(id==="odigos"){a.style.marginTop="10px";a.style.border="1px solid var(--line)";}a.innerHTML=`<span>${label}</span>${counts[id]?`<span class="badge">${counts[id]}</span>`:""}`;if(S.view===id)a.setAttribute("aria-current","page");nav.appendChild(a);});
+  const f=document.createElement("div");f.className="foot";
+  if(S.session){f.innerHTML=`<div style="overflow-wrap:anywhere">${esc(S.session.user.email)}</div><button data-act="logout" style="margin-top:8px">Αποσύνδεση</button><div style="margin-top:8px">${S.dbState==="ok"?"Οι αλλαγές αποθηκεύονται αυτόματα.":S.dbState==="off"?"Δεν υπάρχει σύνδεση με τη βάση.":"Φόρτωση…"}</div>`;}
+  nav.appendChild(f);
+}
+
+/* ---------- views ---------- */
+function render(){
+  drawNav();
+  const m=$("#main");
+  if(!S.session||S.recover){m.innerHTML=vLogin();$("#panel").hidden=true;return;}
+  if(S.dbState==="loading"){m.innerHTML='<p class="empty">Φόρτωση δεδομένων…</p>';return;}
+  const warn=S.allowed===false?'<div class="warnbox">Συνδέθηκες, αλλά το email σου δεν είναι στη λίστα όσων έχουν πρόσβαση, γι\' αυτό δεν βλέπεις δεδομένα. Ζήτησε να προστεθεί.</div>':S.dbState==="off"?'<div class="warnbox">Δεν υπάρχει σύνδεση με τη βάση. Τα δεδομένα μπορεί να μην είναι τα τελευταία. Κάνε ανανέωση της σελίδας.</div>':"";
+  m.innerHTML=warn+({synopsi:vSummary,"nees-etaireies":vProspects,email:vEmails,anazitiseis:vSearches,"anoixtes-prosfores":vCrm,odigos:vGuide}[S.view]||vSummary)();
+  const sel=$("#pf-status");if(sel){sel.value=S.pf.status;$("#pf-sector").value=S.pf.sector;}
+  drawPanel();
+}
+function head(t,p,extra){return `<div class="head"><div><h2>${t}</h2><p>${p}</p></div>${extra||""}</div>`;}
+
+function vSummary(){
+  const P=S.prospects,E=S.emails;
+  const drafts=E.filter(e=>e.status==="draft").length,newP=P.filter(p=>p.status==="new").length,fu=followups().length,oc=openCrm().length;
+  const contacted=P.filter(p=>CONTACTED.includes(p.status)).length;
+  const sent=E.filter(e=>e.status==="sent"),rep=sent.filter(e=>e.reply);
+  const pos=rep.filter(e=>["Ενδιαφέρεται","Ζήτησε προσφορά","Αποδέχτηκε"].includes(e.reply.result)).length;
+  const offers=sent.filter(e=>e.kind==="Εκπαιδευτική προσφορά"),offAcc=offers.filter(e=>e.reply&&e.reply.result==="Αποδέχτηκε").length;
+  const rd=rep.filter(e=>e.reply.date&&e.sent_at).map(e=>days(e.sent_at,e.reply.date));
+  const avg=rd.length?(rd.reduce((a,b)=>a+b,0)/rd.length).toFixed(1):"-";
+  const won=P.filter(p=>p.status==="won").length;
+  const oy=S.crm.offers_by_year,tot=oy.reduce((a,y)=>({s:a.s+y.sent,a:a.a+y.accepted,r:a.r+y.rejected,n:a.n+y.noreply,l:a.l+y.later,o:a.o+y.open}),{s:0,a:0,r:0,n:0,l:0,o:0});
+  const dec=tot.s-tot.o;
+  const fun=[["Βρέθηκαν",P.length],["Εγκρίθηκαν για επαφή",P.filter(p=>p.status!=="new"&&p.status!=="skipped").length],["Έγινε επαφή",contacted],["Απάντησαν",P.filter(p=>["replied","offer","won","lost"].includes(p.status)).length],["Πήραν προσφορά",P.filter(p=>["offer","won"].includes(p.status)).length],["Έκλεισαν",won]];
+  const fmax=Math.max(1,...fun.map(f=>f[1]));
+  const rmax=Math.max(1,...S.crm.revenue_by_year.map(r=>r.rev));const SR=(S.crm.sector_rev||[]).map(x=>[x.s,x.r,x.n]);
+  const smax=Math.max(1,...oy.map(y=>y.sent));
+  const seg=(v,c,l,y)=>v?`<div class="seg" style="width:${100*v/smax}%;background:var(--${c})" data-tip="${y}: ${l} ${v}"></div>`:"";
+  return head("Σύνοψη","Τι περιμένει ενέργεια από εσένα και πώς πάει η προσέγγιση νέων εταιρειών.")+
+  `<div class="todo">
+    <a href="#email" class="${drafts?"on":""}"><b>${drafts}</b><span>email περιμένουν την έγκρισή σου</span></a>
+    <a href="#nees-etaireies" class="${newP?"on":""}"><b>${newP}</b><span>νέες εταιρείες για έλεγχο</span></a>
+    <a href="#email" class="${fu?"on":""}"><b>${fu}</b><span>σταλμένα χωρίς απάντηση πάνω από 7 ημέρες</span></a>
+    <a href="#anoixtes-prosfores" class="${oc?"on":""}"><b>${oc}</b><span>παλιές προσφορές χωρίς τελική απάντηση</span></a>
+  </div>
+  <div class="grid tiles" style="margin-bottom:14px">
+    <div class="card tile"><div class="n">${contacted}</div><div class="l">Νέες εταιρείες σε επαφή</div><div class="s">από ${P.length} που βρέθηκαν</div></div>
+    <div class="card tile"><div class="n">${sent.length}</div><div class="l">Email που στάλθηκαν</div><div class="s">${E.filter(e=>e.status==="approved").length} εγκεκριμένα σε αναμονή</div></div>
+    <div class="card tile"><div class="n">${pct(rep.length,sent.length)}</div><div class="l">Ποσοστό απάντησης</div><div class="s">${rep.length} απαντήσεις, ${pos} θετικές</div></div>
+    <div class="card tile"><div class="n">${pct(offAcc,offers.length)}</div><div class="l">Αποδοχή προσφορών</div><div class="s">ιστορικό CRM: ${pct(tot.a,dec)}</div></div>
+    <div class="card tile"><div class="n">${avg}</div><div class="l">Ημέρες ως την απάντηση</div><div class="s">ιστορικό CRM: 3 ημέρες (διάμεσος)</div></div>
+    <div class="card tile"><div class="n">${won}</div><div class="l">Νέες συνεργασίες</div><div class="s">από τον μηχανισμό</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3>Πορεία νέων εταιρειών</h3><div class="chart">${fun.map((f,i)=>`<div class="hb"><span>${f[0]}</span><div class="track"><div class="seg" style="width:${100*f[1]/fmax}%;background:var(--f${Math.min(5,i+1)})" data-tip="${f[0]}: ${f[1]}"></div></div><span class="v">${f[1]}</span></div>`).join("")}</div></div>
+    <div class="card"><h3>Έσοδα από εταιρείες ανά έτος (CRM)</h3><div class="chart">${S.crm.revenue_by_year.map(r=>`<div class="hb"><span>${r.year}</span><div class="track"><div class="seg" style="width:${100*r.rev/rmax}%;background:var(--s1)" data-tip="${r.year}: ${eur(r.rev)}"></div></div><span class="v" style="grid-column:auto;white-space:nowrap">${Math.round(r.rev/100)/10}k</span></div>`).join("")}</div><div class="kv" style="margin-top:8px">Σε χιλιάδες ευρώ. Το 2026 φτάνει ως την εξαγωγή της ${fmtD(S.crm.exported)}.</div></div>
+    <div class="card"><h3>Προσφορές ανά έτος και αποτέλεσμα (CRM)</h3><div class="chart stack">${oy.map(y=>`<div class="hb"><span>${y.year}</span><div class="track">${seg(y.accepted,"s1","Αποδέχτηκαν",y.year)}${seg(y.rejected,"s2","Απέρριψαν",y.year)}${seg(y.noreply,"s3","Δεν απάντησαν",y.year)}${seg(y.later,"s4","Αργότερα",y.year)}${seg(y.open,"s5","Χωρίς αποτέλεσμα",y.year)}</div><span class="v">${y.sent}</span></div>`).join("")}</div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Αποδέχτηκαν ${tot.a}</span><span><i style="background:var(--s2)"></i>Απέρριψαν ${tot.r}</span><span><i style="background:var(--s3)"></i>Δεν απάντησαν ${tot.n}</span><span><i style="background:var(--s4)"></i>Αργότερα ${tot.l}</span><span><i style="background:var(--s5)"></i>Χωρίς αποτέλεσμα ${tot.o}</span></div></div>
+    <div class="card"><h3>Από πού έρχονται τα έσοδα (CRM)</h3><div class="chart">${SR.map(s=>`<div class="hb"><span>${esc(s[0])}</span><div class="track"><div class="seg" style="width:${100*s[1]/SR[0][1]}%;background:var(--s1)" data-tip="${esc(s[0])}: ${eur(s[1])}, ${s[2]} πελάτες"></div></div><span class="v">${s[2]}</span></div>`).join("")}</div><div class="kv" style="margin-top:8px">Μήκος μπάρας: έσοδα. Αριθμός δεξιά: πελάτες που πλήρωσαν. Ο κλάδος μπήκε με το χέρι από το όνομα της εταιρείας.</div></div>
+  </div>`;
+}
+
+function vProspects(){
+  const f=S.pf;
+  let L=S.prospects.filter(p=>(f.status==="active"?!["skipped","lost"].includes(p.status):f.status==="all"||p.status===f.status)&&(!f.sector||p.sector===f.sector)&&(!f.q||(p.name||"").toLowerCase().includes(f.q.toLowerCase())));
+  L.sort((a,b)=>(b.score||0)-(a.score||0));
+  return head("Νέες εταιρείες","Εταιρείες που βρήκε η αναζήτηση. Η βαθμολογία δείχνει πόσο μοιάζουν με όσες έχουν ήδη πληρώσει. Πάτα μια γραμμή για λεπτομέρειες και επόμενο βήμα.",searchButtons())+
+  `<div class="bar">
+    <label>Κατάσταση<select id="pf-status" data-keep="0"><option value="active">Ενεργές</option><option value="all">Όλες</option>${Object.keys(ST).map(k=>`<option value="${k}">${ST[k][0]}</option>`).join("")}</select></label>
+    <label>Κλάδος<select id="pf-sector" data-keep="0"><option value="">Όλοι</option>${SECTORS.map(s=>`<option>${esc(s)}</option>`).join("")}</select></label>
+    <label>Αναζήτηση ονόματος<input type="text" id="pf-q" value="${esc(f.q)}"></label>
+  </div>
+  <div class="card tw">${L.length?`<table><thead><tr><th>Βαθμός</th><th>Εταιρεία</th><th>Κλάδος</th><th>Περιοχή</th><th>Μέγεθος</th><th>Πρώτη επαφή</th><th>Κατάσταση</th><th>Έλεγχος στοιχείων</th><th>Βρέθηκε</th></tr></thead><tbody>${L.map(p=>`<tr data-open="p:${esc(p.id)}"><td><span class="score ${p.score>=70?"hi":""}">${p.score??"-"}</span></td><td><b>${esc(p.name)}</b></td><td>${esc(p.sector)}</td><td>${esc(p.city)}</td><td>${esc(p.size)}</td><td>${p.channel==="email"?"Email":p.channel==="phone"?"Τηλέφωνο":"Δεν ορίστηκε"}</td><td>${pill(p.status)}</td><td>${p.verified?'<span class="pill good"><i></i>Με web</span>':'<span class="pill warn"><i></i>Εκκρεμεί</span>'}</td><td>${fmtD(p.found_at)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">${S.prospects.length?"Καμία εταιρεία με αυτά τα φίλτρα.":"Δεν έχουν βρεθεί ακόμα εταιρείες. Θα εμφανιστούν εδώ όταν συνδεθεί ο μηχανισμός αναζήτησης."}</p>`}</div>`;
+}
+
+function vEmails(){
+  const L=S.emails.filter(e=>e.status===S.ef).sort((a,b)=>(b.created_at||"").localeCompare(a.created_at||""));
+  const cnt=k=>S.emails.filter(e=>e.status===k).length;
+  return head("Email","Κανένα email δεν φεύγει μόνο του. Διορθώνεις το κείμενο, το εγκρίνεις, το στέλνεις από το δικό σου mail και σημειώνεις εδώ ότι στάλθηκε και τι απάντησαν.")+
+  `<div class="tabs">${Object.keys(EST).map(k=>`<button data-ef="${k}" aria-pressed="${S.ef===k}">${EST[k]} (${cnt(k)})</button>`).join("")}</div>`+
+  (L.length?L.map(mailCard).join(""):`<p class="empty">Κανένα email εδώ.</p>`);
+}
+function mailCard(e){
+  const t=target(e),mailto=e.to?`mailto:${encodeURIComponent(e.to)}?subject=${encodeURIComponent(e.subject||"")}&body=${encodeURIComponent(e.body||"")}`:"";
+  const late=e.status==="sent"&&!e.reply&&e.sent_at&&days(e.sent_at,today())>=7;
+  let act="";
+  if(e.status==="draft")act=`<button class="pri" data-act="approve" data-id="${esc(e.id)}">Έγκριση</button><button class="danger" data-act="reject" data-id="${esc(e.id)}">Απόρριψη</button>`;
+  if(e.status==="approved")act=`<button data-act="copy" data-id="${esc(e.id)}">Αντιγραφή κειμένου</button>${mailto?`<a class="btn" href="${esc(mailto)}">Άνοιγμα στο mail</a>`:""}<button class="pri" data-act="sent" data-id="${esc(e.id)}">Το έστειλα</button><button data-act="undraft" data-id="${esc(e.id)}">Πίσω στα πρόχειρα</button>`;
+  if(e.status==="rejected")act=`<button data-act="undraft" data-id="${esc(e.id)}">Επαναφορά στα πρόχειρα</button><button class="danger" data-act="del" data-id="${esc(e.id)}">Διαγραφή</button>`;
+  const ro=e.status==="sent"||e.status==="rejected"?"readonly":"";
+  const reply=e.status==="sent"?(e.reply?`<div class="note"><b>Απάντηση ${fmtD(e.reply.date)}: ${esc(e.reply.result)}</b>${e.reply.text?"<br>"+esc(e.reply.text):""}</div>`:
+    `<div class="row"><select id="rr-${esc(e.id)}" data-keep="0">${REPLIES.map(r=>`<option>${r}</option>`).join("")}</select><input type="date" id="rd-${esc(e.id)}" value="${today()}" data-keep="0"><input type="text" id="rt-${esc(e.id)}" placeholder="Τι απάντησαν (σύντομα)" style="flex:1;min-width:180px"><button class="pri" data-act="reply" data-id="${esc(e.id)}">Καταγραφή απάντησης</button><button data-act="noreply" data-id="${esc(e.id)}">Δεν απάντησαν</button></div>`):"";
+  return `<div class="card mail">
+    <div class="top"><div><b>${esc(e.company||"")}</b> <span class="pill">${esc(e.kind||"")}</span> ${late?'<span class="pill ser"><i></i>Χωρίς απάντηση 7+ ημέρες</span>':""}</div>
+      <div class="meta">Προς: ${e.to?esc(e.to):"<b>λείπει διεύθυνση</b>"} · Γράφτηκε ${fmtD(e.created_at)}${e.sent_at?" · Στάλθηκε "+fmtD(e.sent_at):""}</div></div>
+    <input type="text" class="subj" data-edit="subject" data-id="${esc(e.id)}" value="${esc(e.subject||"")}" ${ro} aria-label="Θέμα">
+    <textarea data-edit="body" data-id="${esc(e.id)}" ${ro} aria-label="Κείμενο email">${esc(e.body||"")}</textarea>
+    ${e.status==="draft"||e.status==="approved"?`<label>Παραλήπτης<input type="text" data-edit="to" data-id="${esc(e.id)}" value="${esc(e.to||"")}" placeholder="email παραλήπτη"></label>`:""}
+    <div class="row">${act}${t&&e.target_type!=="crm"?`<button data-open="p:${esc(t.id)}">Στοιχεία εταιρείας</button>`:""}</div>${reply}</div>`;
+}
+
+function vSearches(){
+  const st=S.settings||{};
+  return head("Αναζητήσεις","Εδώ ορίζεις με ποια κριτήρια ψάχνει ο μηχανισμός νέες εταιρείες. Ο μηχανισμός αναζήτησης (scraper) δεν έχει συνδεθεί ακόμα: προς το παρόν τα κουμπιά καταχωρούν το αίτημα.",searchButtons())+
+  `<div class="card" style="margin-bottom:14px"><h3>Προφίλ πελάτη που πληρώνει (από το CRM)</h3>
+    <ul style="margin:8px 0 0;padding-left:18px">
+      <li>${S.crm.paid||64} εταιρείες έχουν πληρώσει. Σχεδόν όλες έχουν έδρα ή γραφεία στην Αττική.</li>
+      <li>Κανένας κλάδος δεν ξεχωρίζει: οι επτά ομάδες κλάδων δίνουν από 9% έως 18% των εσόδων η καθεμία.</li>
+      <li>Κοινό στοιχείο: οργανωμένες εταιρείες με προσωπικό γραφείου (λογιστήριο, διοίκηση, πωλήσεις), συχνά θυγατρικές ομίλων.</li>
+      <li>Ζητούν κυρίως Excel και Office για μικρές ομάδες. Η τυπική προσφορά αφορά 5 άτομα.</li>
+    </ul>
+    <p class="kv" style="margin:10px 0 0">Βαθμολογία (0-100): προσωπικό γραφείου και ένδειξη ανάγκης εκπαίδευσης 30, μέγεθος 25, Αττική 20, κλάδος που έχει ήδη πληρώσει 15, βρέθηκε υπεύθυνος HR ή εκπαίδευσης 10. Το CRM δεν έχει μέγεθος εταιρειών, άρα το βάρος του μεγέθους είναι εκτίμηση.</p></div>
+  <div class="card tw" style="margin-bottom:14px"><h3 style="margin-bottom:8px">Αποθηκευμένες αναζητήσεις</h3>${S.searches.length?`<table><thead><tr><th>Όνομα</th><th>Κριτήρια</th><th>Πότε τρέχει</th><th>Τελευταία φορά</th><th class="num">Βρήκε</th><th></th></tr></thead><tbody>${S.searches.map(s=>`<tr style="cursor:default"><td><b>${esc(s.name)}</b></td><td>${esc((s.sectors||[]).join(", ")||"Όλοι οι κλάδοι")}<div class="kv">${esc(s.region||"")} · ${esc(s.min_size||"")}${s.keywords?" · "+esc(s.keywords):""} · έως ${esc(s.count||15)} εταιρείες</div></td><td>${s.weekly?'<span class="pill act"><i></i>Κάθε Δευτέρα</span>':'<span class="pill"><i></i>Μόνο χειροκίνητα</span>'} ${s.pending?'<span class="pill warn"><i></i>Περιμένει έλεγχο web</span>':""}</td><td>${fmtD(s.last_run)}</td><td class="num">${s.last_found??"-"}</td><td class="row"><button class="pri" data-act="s-run" data-id="${esc(s.id)}" ${S.searching?"disabled":""}>Αναζήτηση τώρα</button><button data-act="s-week" data-id="${esc(s.id)}">Αυτόματα κάθε Δευτέρα: ${s.weekly?"ΝΑΙ":"ΟΧΙ"}</button><button class="danger" data-act="s-del" data-id="${esc(s.id)}">Διαγραφή</button></td></tr>`).join("")}</tbody></table>`:'<p class="empty">Καμία αναζήτηση ακόμα.</p>'}</div>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Νέα αναζήτηση με δικά σου κριτήρια</h3>
+    <div class="form">
+      <label>Όνομα αναζήτησης<input type="text" id="s-name" placeholder="π.χ. Ναυτιλιακές Πειραιά"></label>
+      <label>Περιοχή<input type="text" id="s-region" value="Αττική"></label>
+      <label>Μέγεθος<select id="s-size"><option>50+ εργαζόμενοι</option><option>20+ εργαζόμενοι</option><option>250+ εργαζόμενοι</option><option>Οποιοδήποτε</option></select></label>
+      <label>Πόσες εταιρείες<input type="number" id="s-count" value="15" min="5" max="40"></label>
+    </div>
+    <div style="margin:12px 0 4px" class="kv">Κλάδοι (κανένας = όλοι)</div>
+    <div class="checks">${SECTORS.map((s,i)=>`<label><input type="checkbox" class="s-sec" value="${esc(s)}" id="s-sec-${i}">${esc(s)}</label>`).join("")}</div>
+    <label style="margin-top:12px">Επιπλέον κριτήρια ή λέξεις-κλειδιά<input type="text" id="s-kw" placeholder="π.χ. εταιρείες που ζητούν σε αγγελίες γνώση Excel, λογιστικά γραφεία, ξενοδοχειακοί όμιλοι"></label>
+    <div class="row" style="margin-top:12px"><label class="row" style="color:var(--ink)"><input type="checkbox" id="s-weekly"> Να τρέχει και αυτόματα κάθε Δευτέρα</label><button data-act="s-add">Αποθήκευση</button><button class="pri" data-act="s-add" data-run="1">Αποθήκευση και αναζήτηση τώρα</button></div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:10px">Υπογραφή στα email</h3>
+    <div class="form"><label>Όνομα αποστολέα<input type="text" id="st-name" value="${esc(st.sender||"")}"></label><label>Ιδιότητα<input type="text" id="st-role" value="${esc(st.role||"")}"></label><label>Τηλέφωνο<input type="text" id="st-phone" value="${esc(st.phone||"")}"></label></div>
+    <div class="row" style="margin-top:12px"><button data-act="st-save">Αποθήκευση υπογραφής</button></div></div>`;
+}
+
+function vCrm(){
+  const L=openCrm().filter(c=>!S.cq||c.name.toLowerCase().includes(S.cq.toLowerCase())).slice().sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  return head("Ανοιχτές προσφορές","Εταιρείες από το CRM που πήραν προσφορά και δεν έδωσαν τελική απάντηση. Στιγμιότυπο της "+fmtD(S.crm.exported)+", δεν ενημερώνεται μόνο του. Πάτα μια γραμμή για να ετοιμάσεις email υπενθύμισης.")+
+  `<div class="bar"><label>Αναζήτηση ονόματος<input type="text" id="cq" value="${esc(S.cq)}"></label></div>
+  <div class="card tw">${L.length?`<table><thead><tr><th>Εταιρεία</th><th>Κλάδος</th><th>Προσφορά</th><th class="num">Άτομα</th><th>Αποτέλεσμα</th><th>Πελάτης</th></tr></thead><tbody>${L.map(c=>`<tr data-open="c:${esc(c.id)}"><td><b>${esc(c.name)}</b></td><td>${esc(c.sector)}</td><td>${fmtD(c.date)}</td><td class="num">${c.people??"-"}</td><td><span class="pill warn"><i></i>${esc(c.result)}</span></td><td>${c.paid?"Έχει πληρώσει":"Όχι ακόμα"}</td></tr>`).join("")}</tbody></table>`:'<p class="empty">Καμία ανοιχτή προσφορά.</p>'}</div>`;
+}
+function searchButtons(){
+  const on=S.settings.auto!==false;
+  return `<div class="row"><button class="pri" data-act="q-now" ${S.searching?"disabled":""}>${S.searching?"Γίνεται αναζήτηση…":"Αναζήτηση τώρα"}</button><button data-act="q-auto" aria-pressed="${on}">Αυτόματη αναζήτηση κάθε Δευτέρα: ${on?"ΕΝΕΡΓΗ":"ΣΕ ΠΑΥΣΗ"}</button></div>`;
+}
+function vGuide(){
+  return head("Οδηγός χρήσης","Πώς δουλεύει η πλατφόρμα, βήμα βήμα. Τελευταία ενημέρωση οδηγού: 03/12/2026.")+
+  `<div class="grid" style="max-width:820px">
+  <div class="card"><h3>Τι κάνει η πλατφόρμα</h3><p>Βρίσκει εταιρείες που μοιάζουν με όσες έχουν ήδη πληρώσει για εκπαίδευση, ετοιμάζει email και προσφορές από πρότυπα, και καταγράφει τι στάλθηκε, πότε και τι απάντησαν. Κανένα email δεν φεύγει αυτόματα. Τα στέλνεις εσύ από το δικό σου mail. Η πλατφόρμα δεν χρησιμοποιεί τεχνητή νοημοσύνη στη λειτουργία της.</p></div>
+  <div class="card"><h3>1. Σύνδεση</h3><ol>
+    <li>Την πρώτη φορά γράψε το email σου και έναν κωδικό (τουλάχιστον 8 χαρακτήρες) και πάτα «Δημιουργία λογαριασμού». Θα λάβεις email επιβεβαίωσης. Πάτα τον σύνδεσμο που έχει μέσα.</li>
+    <li>Από εκεί και πέρα μπαίνεις με «Σύνδεση». Αν ξεχάσεις τον κωδικό, γράψε το email σου και πάτα «Ξέχασα τον κωδικό».</li>
+    <li>Δεδομένα βλέπουν μόνο τα email που έχουν εγκριθεί. Αν συνδεθείς με άλλο email, θα δεις μήνυμα ότι δεν έχεις πρόσβαση.</li>
+    <li>Το email σου και το κουμπί «Αποσύνδεση» είναι κάτω αριστερά.</li></ol></div>
+  <div class="card"><h3>2. Αναζήτηση εταιρειών</h3><ol>
+    <li>Ο μηχανισμός αναζήτησης είναι ξεχωριστό πρόγραμμα που ψάχνει σε δημόσιες πηγές και γράφει τα αποτελέσματα εδώ. <b>Δεν έχει συνδεθεί ακόμα.</b></li>
+    <li><b>Αναζήτηση τώρα</b>: καταχωρεί αίτημα για άμεση αναζήτηση. Η αναζήτηση παίρνει ένδειξη «Περιμένει έλεγχο web».</li>
+    <li><b>Αυτόματη αναζήτηση κάθε Δευτέρα</b>: την ενεργοποιεί ή τη βάζει σε παύση για όλες τις αναζητήσεις.</li>
+    <li>Στις «Αναζητήσεις» φτιάχνεις δικές σου αναζητήσεις με άλλα κριτήρια (κλάδοι, περιοχή, μέγεθος, λέξεις-κλειδιά). Κάθε μία έχει δικά της κουμπιά «Αναζήτηση τώρα» και «Αυτόματα κάθε Δευτέρα: ΝΑΙ/ΟΧΙ».</li></ol></div>
+  <div class="card"><h3>3. Βαθμολογία</h3><p>Κάθε εταιρεία παίρνει βαθμό 0-100: προσωπικό γραφείου και ένδειξη ανάγκης εκπαίδευσης 30, μέγεθος 25, Αττική 20, κλάδος που έχει ήδη πληρώσει 15, βρέθηκε υπεύθυνος HR ή εκπαίδευσης 10. Από 70 και πάνω εμφανίζεται με μπλε φόντο. Οι κανόνες θα προσαρμοστούν όταν συνδεθεί ο μηχανισμός αναζήτησης.</p></div>
+  <div class="card"><h3>4. Έλεγχος εταιρείας και πρώτη επαφή</h3><ol>
+    <li>Στις «Νέες εταιρείες» πάτα μια γραμμή. Ανοίγει πλαίσιο δεξιά με στοιχεία, λόγους και πηγές.</li>
+    <li>Διάλεξε «Τηλέφωνο πρώτα» ή «Απευθείας email». Το διαφημιστικό email χωρίς συγκατάθεση έχει νομικό ρίσκο, γι' αυτό η επιλογή είναι δική σου για κάθε εταιρεία.</li>
+    <li>Στο «Επόμενο βήμα» σημείωσε τι έγινε (π.χ. «Έγινε τηλέφωνο», «Δεν ταιριάζει»).</li>
+    <li>Στο «Ετοίμασε email από πρότυπο» διάλεξε είδος (πρώτη επαφή, μετά από τηλέφωνο, προσφορά, υπενθύμιση), πρόσθεσε αν θέλεις μια δική σου πρόταση και πάτα «Φτιάξε πρόχειρο».</li></ol></div>
+  <div class="card"><h3>5. Έγκριση και αποστολή email</h3><ol>
+    <li>Στο «Email», καρτέλα «Προς έγκριση»: διόρθωσε θέμα, κείμενο και παραλήπτη. Στην προσφορά συμπλήρωσε όσα είναι μέσα σε αγκύλες. Πάτα «Έγκριση» ή «Απόρριψη».</li>
+    <li>Στα «Εγκεκριμένα»: πάτα «Αντιγραφή κειμένου» ή «Άνοιγμα στο mail», στείλε το από το mail σου και μετά πάτα «Το έστειλα».</li>
+    <li>Στα «Σταλμένα»: όταν απαντήσουν, διάλεξε αποτέλεσμα, ημερομηνία και πάτα «Καταγραφή απάντησης». Αν περάσουν 7 ημέρες χωρίς απάντηση, εμφανίζεται ένδειξη.</li>
+    <li>Το όνομα και το τηλέφωνο της υπογραφής ορίζονται στις «Αναζητήσεις», στο κάτω μέρος.</li></ol></div>
+  <div class="card"><h3>6. Ανοιχτές προσφορές</h3><p>Εταιρείες από το CRM που πήραν προσφορά και δεν απάντησαν οριστικά. Πάτα μια γραμμή για email υπενθύμισης. Η λίστα είναι στιγμιότυπο από εξαγωγή του CRM και θέλει νέα εξαγωγή για να ανανεωθεί.</p></div>
+  <div class="card"><h3>7. Σύνοψη και KPIs</h3><p>Πάνω βλέπεις τι περιμένει ενέργεια. Από κάτω: εταιρείες σε επαφή, email που στάλθηκαν, ποσοστό απάντησης, αποδοχή προσφορών, ημέρες ως την απάντηση, νέες συνεργασίες. Δίπλα σε κάποια υπάρχει το ιστορικό του CRM για σύγκριση.</p></div>
+  <div class="card"><h3>Πού βρίσκονται τα δεδομένα</h3><p>Η σελίδα φιλοξενείται στο GitHub και δεν περιέχει δεδομένα. Τα δεδομένα είναι σε βάση Supabase στην ΕΕ και φορτώνονται μόνο μετά τη σύνδεση. Η οθόνη ανανεώνεται μόνη της κάθε λεπτό και όταν επιστρέφεις στην καρτέλα.</p></div>
+  <div class="card"><h3>Τι άλλαξε</h3><ul>
+    <li>03/12/2026: η πλατφόρμα μεταφέρθηκε εκτός Claude (GitHub Pages και Supabase). Προστέθηκε σύνδεση με email και κωδικό. Τα email γράφονται από πρότυπα αντί για Claude. Το «Αναζήτηση τώρα» καταχωρεί αίτημα μέχρι να συνδεθεί ο μηχανισμός αναζήτησης.</li>
+    <li>02/12/2026: πρώτη έκδοση. Κουμπιά «Αναζήτηση τώρα» και «Αυτόματη αναζήτηση κάθε Δευτέρα». Από το CRM μένουν μόνο οι ανοιχτές προσφορές. Προστέθηκε ο οδηγός χρήσης.</li></ul></div>
+  </div>`;
+}
+
+/* ---------- side panel ---------- */
+function drawPanel(){
+  const el=$("#panel");if(!S.panel){el.hidden=true;el.innerHTML="";return;}
+  const [k,id]=[S.panel[0],S.panel.slice(2)];
+  let h="";
+  const gen=(label)=>`<div class="card" style="background:var(--surface-2)"><h3 style="margin-bottom:8px">Ετοίμασε email από πρότυπο</h3><div class="row"><select id="g-kind" data-keep="0">${KINDS.map(x=>`<option ${x===label?"selected":""}>${x}</option>`).join("")}</select></div><label style="margin-top:8px">Δική σου πρόταση που θα μπει στο κείμενο (προαιρετικό)<input type="text" id="g-note" placeholder="π.χ. Όπως είπαμε στο τηλέφωνο, αφορά 6 άτομα του λογιστηρίου."></label><div class="row" style="margin-top:10px"><button class="pri" data-act="gen" ${S.busy?"disabled":""}>${S.busy?"Γράφεται…":"Φτιάξε πρόχειρο"}</button><span class="kv">Μπαίνει στα «Προς έγκριση» και το διορθώνεις εκεί.</span></div></div>`;
+  if(k==="p"){
+    const p=S.prospects.find(x=>x.id===id);if(!p){S.panel=null;el.hidden=true;return;}
+    const src=(p.sources||[]).filter(u=>/^https:\/\//.test(u));
+    h=`<div class="row" style="justify-content:space-between"><h2>${esc(p.name)}</h2><button data-act="close">Κλείσιμο</button></div>
+    <div class="row"><span class="score ${p.score>=70?"hi":""}">${p.score??"-"}</span>${pill(p.status)}</div>
+    <dl><dt>Κλάδος</dt><dd>${esc(p.sector)}</dd><dt>Περιοχή</dt><dd>${esc(p.city)}</dd><dt>Μέγεθος</dt><dd>${esc(p.size||"Άγνωστο")}</dd>
+      <dt>Ιστοσελίδα</dt><dd>${/^https:\/\//.test(p.website||"")?`<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>`:esc(p.website||"-")}</dd>
+      <dt>Τηλέφωνο</dt><dd>${esc(p.phone||"Δεν βρέθηκε")}</dd><dt>Email</dt><dd>${esc(p.email||"Δεν βρέθηκε")}</dd><dt>Υπεύθυνος</dt><dd>${esc(p.contact||"Δεν βρέθηκε")}</dd></dl>
+    <div><h3>Γιατί ταιριάζει</h3><ul>${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("")||"<li>-</li>"}</ul></div>
+    ${p.unverified?`<div class="warnbox"><b>Θέλει έλεγχο:</b> ${esc(p.unverified)}</div>`:""}
+    ${src.length?`<div><h3>Πηγές</h3><ul>${src.map(u=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\//,"").slice(0,60))}</a></li>`).join("")}</ul></div>`:""}
+    <div><h3 style="margin-bottom:6px">Πρώτη επαφή</h3><div class="row"><button data-act="ch" data-v="phone" aria-pressed="${p.channel==="phone"}" class="${p.channel==="phone"?"pri":""}">Τηλέφωνο πρώτα</button><button data-act="ch" data-v="email" aria-pressed="${p.channel==="email"}" class="${p.channel==="email"?"pri":""}">Απευθείας email</button></div>
+      ${p.channel==="email"?'<p class="kv" style="margin:6px 0 0">Διαφημιστικό email χωρίς προηγούμενη συγκατάθεση έχει νομικό ρίσκο (ν. 3471/2006, άρθρο 11).</p>':""}</div>
+    <div><h3 style="margin-bottom:6px">Επόμενο βήμα</h3><div class="row">${Object.keys(ST).filter(s=>s!==p.status).map(s=>`<button data-act="pst" data-v="${s}">${ST[s][0]}</button>`).join("")}</div></div>
+    <label>Σημειώσεις<textarea id="p-notes" style="min-height:80px" data-pnotes="1">${esc(p.notes||"")}</textarea></label>
+    ${gen(p.channel==="phone"?"Μετά από τηλέφωνο":"Πρώτη επαφή")}
+    <div><h3>Ιστορικό</h3><ul>${(p.events||[]).slice().reverse().map(e=>`<li>${fmtD(e.t)}: ${esc(e.text)}</li>`).join("")||"<li>Καμία ενέργεια ακόμα.</li>"}</ul></div>`;
+  }else{
+    const c=openCrm().find(x=>String(x.id)===id);if(!c){S.panel=null;el.hidden=true;return;}
+    h=`<div class="row" style="justify-content:space-between"><h2>${esc(c.name)}</h2><button data-act="close">Κλείσιμο</button></div>
+    <dl><dt>Κλάδος</dt><dd>${esc(c.sector)}</dd><dt>Επαφή</dt><dd>${esc(c.contact||"-")}</dd><dt>Email</dt><dd>${esc(c.email||"-")}</dd>
+      <dt>Προσφορά</dt><dd>${fmtD(c.date)}, ${c.people??"?"} άτομα</dd><dt>Αποτέλεσμα</dt><dd>${esc(c.result)}</dd><dt>Πελάτης</dt><dd>${c.paid?"Έχει πληρώσει στο παρελθόν":"Δεν έχει πληρώσει ακόμα"}</dd></dl>
+    ${gen("Υπενθύμιση")}`;
+  }
+  el.innerHTML=h;el.hidden=false;
+}
+
+/* ---------- email templates (no AI) ---------- */
+function template(kind,o,isP,note){
+  const st=S.settings||{},n=o.name;
+  const sig=`Με εκτίμηση,\n${st.sender||"[Όνομα]"}${st.role?"\n"+st.role:""}\nΠληροφορική Κουφόπουλου${st.phone?"\nΤηλ. "+st.phone:""}\npliroforikikoufopoulou.gr`;
+  const extra=note?note+"\n\n":"";
+  const T={
+  "Πρώτη επαφή":[`Εκπαίδευση Excel και Office για την ομάδα της ${n}`,
+`Καλημέρα σας,
+
+σας γράφω από την Πληροφορική Κουφόπουλου, πιστοποιημένο κέντρο εκπαίδευσης υπολογιστών στην Αθήνα. Εκπαιδεύουμε ομάδες εταιρειών σε Excel και Microsoft Office, στον χώρο σας, online ή στο κέντρο μας.
+
+Πριν ξεκινήσουμε κάνουμε ένα σύντομο τεστ επιπέδου, ώστε κάθε ομάδα να δουλέψει πάνω σε όσα χρειάζεται πραγματικά στη δουλειά της.
+
+${extra}Αν έχει ενδιαφέρον για την ${n}, μπορούμε να τα πούμε 10 λεπτά στο τηλέφωνο όποτε σας βολεύει;
+
+Αν δεν θέλετε να λαμβάνετε μηνύματα από εμάς, απαντήστε μου και δεν θα σας ενοχλήσω ξανά.
+
+${sig}`],
+  "Μετά από τηλέφωνο":[`Σε συνέχεια της επικοινωνίας μας - εκπαίδευση προσωπικού`,
+`Καλημέρα σας,
+
+σε συνέχεια της τηλεφωνικής μας επικοινωνίας, σας στέλνω λίγα λόγια για το πώς δουλεύουμε.
+
+Κάνουμε σεμινάρια Excel (εισαγωγικό, προχωρημένο και επαγγελματικό επίπεδο) και Microsoft Office σε μικρές ομάδες, στον χώρο σας, online ή στο κέντρο μας. Πριν από την έναρξη γίνεται τεστ επιπέδου, για να χωριστούν σωστά οι ομάδες.
+
+${extra}Πείτε μου πόσα άτομα αφορά και ποιο αντικείμενο σας ενδιαφέρει, για να σας στείλω συγκεκριμένη προσφορά.
+
+${sig}`],
+  "Εκπαιδευτική προσφορά":[`Προσφορά εκπαίδευσης για την ${n}`,
+`Καλημέρα σας,
+
+όπως συζητήσαμε, σας στέλνω την πρότασή μας για την εκπαίδευση της ομάδας σας.
+
+Πρόγραμμα: [πρόγραμμα]
+Συμμετέχοντες: [αριθμός ατόμων]
+Διάρκεια: [ώρες]
+Τρόπος: [στον χώρο σας / online / στο κέντρο μας]
+Κόστος: [τιμή]
+
+Πριν από την έναρξη γίνεται τεστ επιπέδου χωρίς χρέωση.
+
+${extra}Είμαι στη διάθεσή σας για όποια αλλαγή χρειάζεται.
+
+${sig}`],
+  "Υπενθύμιση":[`Σχετικά με την προσφορά εκπαίδευσης που σας στείλαμε`,
+`Καλημέρα σας,
+
+${!isP&&o.date?`σας είχαμε στείλει προσφορά εκπαίδευσης στις ${fmtD(o.date)}${o.people?" για "+o.people+(o.people===1?" άτομο":" άτομα"):""}.`:"σας είχαμε στείλει πρόσφατα ένα μήνυμα για εκπαίδευση προσωπικού."} Ήθελα να ρωτήσω αν το είδατε και αν χρειάζεστε κάποια αλλαγή, για παράδειγμα στον αριθμό των ατόμων ή στις ημερομηνίες.
+
+${extra}Αν το θέμα έχει μείνει για αργότερα, πείτε μου πότε να επικοινωνήσω ξανά.
+
+${sig}`]};
+  return T[kind]||T["Πρώτη επαφή"];
+}
+async function generate(){
+  const k=S.panel[0],id=S.panel.slice(2),kind=$("#g-kind").value,note=$("#g-note").value.trim();
+  const isP=k==="p",o=isP?S.prospects.find(x=>x.id===id):openCrm().find(x=>String(x.id)===id);
+  if(!o)return;
+  const [subject,body]=template(kind,o,isP,note);
+  S.busy=true;drawPanel();
+  const ok=await w(()=>S.db.collection("emails").add({target_type:isP?"prospect":"crm",target_id:String(o.id),company:o.name,to:o.email||"",kind,subject,body,status:"draft",by:S.session?S.session.user.email:""}),"Το πρόχειρο μπήκε στα «Προς έγκριση».");
+  if(ok&&isP)await setProspect(o,{},"Γράφτηκε πρόχειρο email: "+kind);
+  S.busy=false;drawPanel();
+}
+
+/* ---------- search requests ---------- */
+async function requestSearch(sr){
+  if(!sr){toast("Φτιάξε πρώτα μια αναζήτηση πιο κάτω.");return;}
+  await w(()=>S.db.doc("searches/"+sr.id).update({pending:true}),"Το αίτημα καταχωρήθηκε. Θα τρέξει όταν συνδεθεί ο μηχανισμός αναζήτησης.");
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",async ev=>{
+  const o=ev.target.closest("[data-open]");
+  if(o&&!ev.target.closest("a")){S.panel=o.dataset.open;drawPanel();return;}
+  const ef=ev.target.closest("[data-ef]");if(ef){S.ef=ef.dataset.ef;render();return;}
+  const b=ev.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id,E=id?S.emails.find(e=>e.id===id):null,ed=id?S.db&&S.db.doc("emails/"+id):null;
+  const P=S.panel&&S.panel[0]==="p"?S.prospects.find(x=>x.id===S.panel.slice(2)):null;
+  if(a==="close"){S.panel=null;drawPanel();}
+  else if(a==="approve")await w(()=>ed.update({status:"approved",approved_at:new Date().toISOString()}),"Εγκρίθηκε. Θα το βρεις στα εγκεκριμένα.");
+  else if(a==="reject")await w(()=>ed.update({status:"rejected"}),"Απορρίφθηκε.");
+  else if(a==="undraft")await w(()=>ed.update({status:"draft"}),"Γύρισε στα πρόχειρα.");
+  else if(a==="del")await w(()=>ed.delete(),"Διαγράφηκε.");
+  else if(a==="copy"){try{await navigator.clipboard.writeText("Προς: "+(E.to||"")+"\nΘέμα: "+(E.subject||"")+"\n\n"+(E.body||""));toast("Αντιγράφηκε.");}catch(e){toast("Η αντιγραφή δεν επιτράπηκε. Επίλεξε το κείμενο με το χέρι.");}}
+  else if(a==="sent"){if(await w(()=>ed.update({status:"sent",sent_at:new Date().toISOString()}),"Καταγράφηκε ως σταλμένο.")){const t=target(E);if(t&&E.target_type!=="crm")await setProspect(t,{status:E.kind==="Εκπαιδευτική προσφορά"?"offer":(["replied","offer","won"].includes(t.status)?t.status:"emailed")},"Στάλθηκε email: "+E.kind);}}
+  else if(a==="reply"||a==="noreply"){
+    const res=a==="noreply"?"Δεν απάντησε":$("#rr-"+CSS.escape(id)).value,rep={result:res,date:a==="noreply"?today():$("#rd-"+CSS.escape(id)).value||today(),text:a==="noreply"?"":$("#rt-"+CSS.escape(id)).value.trim()};
+    if(await w(()=>ed.update({reply:rep}),"Η απάντηση καταγράφηκε.")){const t=target(E);if(t&&E.target_type!=="crm"){const map={"Αποδέχτηκε":"won","Απέρριψε":"lost","Ζήτησε να μη λαμβάνει μηνύματα":"lost","Ενδιαφέρεται":"replied","Ζήτησε προσφορά":"replied","Θα το δει αργότερα":"replied"};await setProspect(t,map[res]?{status:map[res]}:{},"Απάντηση: "+res);}}
+  }
+  else if(a==="ch"&&P)await setProspect(P,{channel:b.dataset.v},"Πρώτη επαφή: "+(b.dataset.v==="phone"?"τηλέφωνο":"email"));
+  else if(a==="pst"&&P)await setProspect(P,{status:b.dataset.v},"Κατάσταση: "+ST[b.dataset.v][0],"Αποθηκεύτηκε.");
+  else if(a==="gen")generate();
+  else if(a==="s-add"){
+    const name=$("#s-name").value.trim();if(!name){toast("Δώσε ένα όνομα στην αναζήτηση.");return;}
+    const weekly=$("#s-weekly").checked,run=b.dataset.run==="1";
+    const sr={name,region:$("#s-region").value.trim(),min_size:$("#s-size").value,count:Math.max(5,Math.min(40,+$("#s-count").value||15)),sectors:[...document.querySelectorAll(".s-sec:checked")].map(x=>x.value),keywords:$("#s-kw").value.trim(),weekly,pending:run};
+    let ref=null;
+    if(await w(async()=>{ref=await S.db.collection("searches").add(sr);},run?"Αποθηκεύτηκε και μπήκε σε αναμονή για αναζήτηση.":"Η αναζήτηση αποθηκεύτηκε.")){ render(); }
+  }
+  else if(a==="s-run"){requestSearch(S.searches.find(x=>x.id===id));}
+  else if(a==="q-now"){requestSearch(S.searches.find(x=>x.weekly)||S.searches[0]);}
+  else if(a==="logout"){await sb.auth.signOut();}
+  else if(a==="a-in")auth("in");else if(a==="a-up")auth("up");else if(a==="a-reset")auth("reset");else if(a==="a-newpw")auth("newpw");
+  else if(a==="q-auto"){const on=S.settings.auto!==false;await w(()=>S.db.doc("config/settings").set({...S.settings,auto:!on}),on?"Η αυτόματη αναζήτηση μπήκε σε παύση.":"Η αυτόματη αναζήτηση ενεργοποιήθηκε.");}
+  else if(a==="s-week"){const s=S.searches.find(x=>x.id===id);await w(()=>S.db.doc("searches/"+id).update({weekly:!s.weekly}),"Αποθηκεύτηκε.");}
+  else if(a==="s-del")await w(()=>S.db.doc("searches/"+id).delete(),"Διαγράφηκε.");
+  else if(a==="st-save")await w(()=>S.db.doc("config/settings").set({...S.settings,sender:$("#st-name").value.trim(),role:$("#st-role").value.trim(),phone:$("#st-phone").value.trim()}),"Η υπογραφή αποθηκεύτηκε.");
+});
+document.addEventListener("change",async ev=>{
+  const t=ev.target;
+  if(t.id==="pf-status"){S.pf.status=t.value;render();}
+  else if(t.id==="pf-sector"){S.pf.sector=t.value;render();}
+  else if(t.dataset.edit){const e=S.emails.find(x=>x.id===t.dataset.id);if(e&&e[t.dataset.edit]!==t.value)await w(()=>S.db.doc("emails/"+t.dataset.id).update({[t.dataset.edit]:t.value}),"Η αλλαγή αποθηκεύτηκε.");}
+  else if(t.dataset.pnotes){const p=S.prospects.find(x=>x.id===S.panel.slice(2));if(p&&p.notes!==t.value)await w(()=>S.db.doc("prospects/"+p.id).update({notes:t.value}),"Οι σημειώσεις αποθηκεύτηκαν.");}
+});
+document.addEventListener("input",ev=>{
+  const t=ev.target;
+  if(t.id==="pf-q"||t.id==="cq"){ if(t.id==="pf-q")S.pf.q=t.value;else S.cq=t.value; clearTimeout(t._d);const pos=t.selectionStart,id=t.id;t._d=setTimeout(()=>{render();const n=$("#"+id);if(n){n.focus();n.setSelectionRange(pos,pos);}},350); }
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&S.panel){S.panel=null;drawPanel();}if(ev.key==="Enter"&&ev.target.id==="a-pw")auth(S.recover?"newpw":"in");});
+document.addEventListener("mousemove",ev=>{const s=ev.target.closest&&ev.target.closest("[data-tip]"),t=$("#tip");if(!s){t.style.display="none";return;}t.textContent=s.dataset.tip;t.style.display="block";t.style.left=Math.min(ev.clientX+12,innerWidth-270)+"px";t.style.top=(ev.clientY+14)+"px";});
+function route(){const h=location.hash.slice(1);S.view=VIEWS.some(v=>v[0]===h)?h:"synopsi";S.panel=null;render();}
+window.addEventListener("hashchange",route);
+route();boot();
+</script>
+</body>
+</html>
