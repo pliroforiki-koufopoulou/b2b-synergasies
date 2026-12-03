@@ -16,12 +16,14 @@ SB_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
 UA = "b2b-synergasies/1.0 (+https://github.com/pliroforiki-koufopoulou/b2b-synergasies)"
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
-REGIONS = {"αττικη": "37.60,23.30,38.35,24.10", "θεσσαλονικη": "40.50,22.75,40.75,23.10"}
+REGIONS = {"αττικ": "37.60,23.30,38.35,24.10", "θεσσα": "40.50,22.75,40.75,23.10", "πατρα": "38.15,21.65,38.33,21.85", "ηρακλ": "35.25,25.00,35.38,25.25",
+           "λαρισ": "39.58,22.35,39.69,22.48", "βολος": "39.32,22.88,39.42,23.00", "ιωανν": "39.60,20.78,39.72,20.92", "χανια": "35.46,23.95,35.55,24.10",
+           "καβαλ": "40.90,24.35,40.97,24.46", "καλαμ": "37.00,22.06,37.08,22.16", "ροδος": "36.38,28.16,36.47,28.26", "χαλκι": "38.43,23.56,38.50,23.66"}
 ATHENS = ZoneInfo("Europe/Athens")
 
 EXCLUDE_KINDS = {"government", "diplomatic", "political_party", "association", "ngo", "educational_institution", "religion", "union", "foundation",
                  "charity", "quango", "administrative", "politician", "research", "coworking", "visa", "water_utility", "forestry", "harbour_master"}
-EXCLUDE_NAME = re.compile(r"φροντιστηρι|ξενων γλωσσων|εκπαιδευτηρι|σχολη |σχολειο|πανεπιστημι|δημος |υπουργει|κεπ |εφορια|δ\.ο\.υ|κοινοτητα|συλλογος|σωματειο", re.I)
+EXCLUDE_NAME = re.compile(r"φροντιστηρι|ξενων γλωσσων|εκπαιδευτηρι|σχολη |σχολειο|πανεπιστημι|δημος |υπουργει|κεπ |εφορια|δ\.ο\.υ|κοινοτητα|συλλογος|σωματειο|ιατρειο|ενωση |ταμειο|επιμελητηρι|ομοσπονδια|εδυτε|δημοτικ", re.I)
 KIND_LABEL = {"company": "Εταιρεία", "accountant": "Λογιστικό γραφείο", "insurance": "Ασφαλιστική", "energy_supplier": "Πάροχος ενέργειας",
               "architect": "Αρχιτεκτονικό γραφείο", "estate_agent": "Μεσιτικό γραφείο", "travel_agent": "Ταξιδιωτικό γραφείο", "it": "Πληροφορική",
               "lawyer": "Δικηγορικό γραφείο", "telecommunication": "Τηλεπικοινωνίες", "publisher": "Εκδόσεις", "transport": "Μεταφορές", "courier": "Ταχυμεταφορές",
@@ -30,8 +32,9 @@ KIND_LABEL = {"company": "Εταιρεία", "accountant": "Λογιστικό �
               "financial_advisor": "Οικονομικοί σύμβουλοι", "property_management": "Διαχείριση ακινήτων", "construction_company": "Κατασκευαστική",
               "shipping_agent": "Ναυτιλιακό πρακτορείο", "newspaper": "Μέσα ενημέρωσης", "industrial": "Βιομηχανία ή εργοστάσιο", "yes": "Γραφείο"}
 SMALL_OFFICE = {"lawyer", "notary", "architect", "accountant", "tax_advisor", "estate_agent", "graphic_design", "yes"}
-S_TRANSPORT, S_FOOD, S_ENERGY, S_HEALTH, S_RETAIL, S_SERVICES = ("Μεταφορές, Ναυτιλία & Ταξίδια", "Εστίαση & Τρόφιμα", "Ενέργεια, Κατασκευή & Βιομηχανία",
-                                                                "Υγεία & Φάρμακο", "Ξενοδοχεία & Λιανική", "Επαγγελματικές υπηρεσίες")
+S_TRANSPORT, S_FOOD, S_ENERGY, S_HEALTH, S_RETAIL, S_SERVICES, S_IT = ("Μεταφορές, Ναυτιλία & Ταξίδια", "Εστίαση & Τρόφιμα", "Ενέργεια, Κατασκευή & Βιομηχανία",
+                                                                "Υγεία & Φάρμακο", "Ξενοδοχεία & Λιανική", "Επαγγελματικές υπηρεσίες", "Πληροφορική (χαμηλή προτεραιότητα)")
+IT_NAME = re.compile(r"software|πληροφορικ|informatic|web ?design|hosting|cyber|systems|συστηματα|computers|υπολογιστ|digital agency|\bseo\b|\bit\b")
 NAME_SECTOR = [(re.compile(r"shipping|maritime|marine|ναυτιλ|tanker|yacht|travel|ταξιδ|logistic|cargo|μεταφορ|courier"), S_TRANSPORT),
                (re.compile(r"pharma|medical|ιατρ|φαρμ|health|υγει|clinic|κλινικ|diagnos|διαγνωστ|dental"), S_HEALTH),
                (re.compile(r"food|τροφ|bakery|αρτο|ζαχαρ|ποτα|beverage|catering|γαλακτ|κρεατ"), S_FOOD),
@@ -107,7 +110,7 @@ def candidates(elements):
         if website and not website.startswith("http"):
             website = "https://" + website
         p = plain(name + " " + t.get("description", ""))
-        sector = next((s for rx, s in NAME_SECTOR if rx.search(p)), KIND_SECTOR.get(kind, S_SERVICES))
+        sector = S_IT if kind == "it" or IT_NAME.search(p) else next((s for rx, s in NAME_SECTOR if rx.search(p)), KIND_SECTOR.get(kind, S_SERVICES))
         row = {"name": name, "key": key, "kind": kind, "sector": sector, "website": website,
                "phone": (t.get("phone") or t.get("contact:phone") or "").split(";")[0].strip(),
                "email": (t.get("email") or t.get("contact:email") or "").split(";")[0].strip(),
@@ -121,7 +124,7 @@ def candidates(elements):
 
 
 def base_score(r):
-    return (25 if r["website"] else 0) + (15 if r["phone"] else 0) + (15 if r["email"] else 0) + (5 if r["kind"] in SMALL_OFFICE else 15)
+    return (-40 if r["sector"] == S_IT else 0) + (25 if r["website"] else 0) + (15 if r["phone"] else 0) + (15 if r["email"] else 0) + (5 if r["kind"] in SMALL_OFFICE else 15)
 
 
 def enrich(r):
@@ -157,10 +160,15 @@ def enrich(r):
 def final(r, search):
     score = (25 if r["site_ok"] else 0) + (15 if r["phone"] else 0) + (15 if r["email"] else 0) + (5 if r["kind"] in SMALL_OFFICE else 15) \
         + (15 if r["careers"] else 0) + (15 if r["sector"] != S_SERVICES or r["kind"] in ("insurance", "financial", "consulting", "it", "telecommunication") else 5)
+    low = r["sector"] == S_IT
+    if low:
+        score = min(score, 40)
     label = KIND_LABEL.get(r["kind"], "Εταιρεία")
     reasons = [f"Είδος: {label}", "Η ιστοσελίδα ανοίγει κανονικά" if r["site_ok"] else ("Η ιστοσελίδα δεν άνοιξε στον έλεγχο" if r["website"] else "Δεν βρέθηκε ιστοσελίδα")]
     if r["careers"]:
         reasons.append("Η ιστοσελίδα έχει ενότητα για θέσεις εργασίας ή προσωπικό, ένδειξη ότι απασχολεί ομάδα")
+    if low:
+        reasons.append("Εταιρεία πληροφορικής: χαμηλή προτεραιότητα για εκπαίδευση Excel και Office")
     if r.get("email_from_site"):
         reasons.append("Το email βρέθηκε στην ιστοσελίδα της εταιρείας")
     notes = []
@@ -173,13 +181,13 @@ def final(r, search):
     return {"name": r["name"][:150], "name_key": r["key"], "sector": r["sector"], "city": ", ".join(x for x in (r["street"], r["city"]) if x)[:120],
             "size": "", "legal_form": label, "website": r["website"][:300], "phone": r["phone"][:60], "email": r["email"][:120], "score": min(100, score),
             "reasons": reasons, "sources": [x for x in (r["website"], r["osm"]) if x], "status": "new", "verified": r["site_ok"], "unverified": " ".join(notes),
-            "source": "osm", "search_id": search["id"], "found_at": today, "events": [{"t": today, "text": "Βρέθηκε από την αναζήτηση: " + search["name"]}]}
+            "source": "osm", "region": search.get("region") or "Αττική", "search_id": search["id"], "found_at": today, "events": [{"t": today, "text": "Βρέθηκε από την αναζήτηση: " + search["name"]}]}
 
 
 def region_bbox(text):
     p = plain(text or "αττικη")
     for k, v in REGIONS.items():
-        if k[:6] in p:
+        if k in p:
             return v
     return None
 
@@ -226,7 +234,7 @@ def main():
         try:
             bbox = region_bbox(s.get("region"))
             if not bbox:
-                raise RuntimeError("Η περιοχή δεν υποστηρίζεται ακόμα. Διάλεξε Αττική ή Θεσσαλονίκη.")
+                raise RuntimeError("Η περιοχή δεν υποστηρίζεται ακόμα. Διάλεξε μία από τη λίστα του dashboard.")
             if bbox not in cache:
                 cache[bbox] = candidates(overpass(bbox))
             want = max(1, min(40, int(s.get("max_results") or 15)))

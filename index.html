@@ -64,6 +64,8 @@ main{padding:24px clamp(16px,3vw,36px) 60px;min-width:0}
 .warnbox{border:1px solid var(--line);border-left:4px solid var(--warn);background:var(--surface);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}
 .tw{overflow-x:auto}
+table.ft th{vertical-align:top;white-space:normal}
+table.ft th select{display:block;margin-top:5px;padding:3px 6px;font-size:12.5px;font-weight:400;color:var(--ink);max-width:150px}
 th{font:600 12.5px var(--body);color:var(--ink-2);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr{cursor:pointer}
@@ -153,11 +155,12 @@ const CONTACTED=["called","emailed","replied","offer","won","lost"];
 const EST={draft:"Προς έγκριση",approved:"Εγκεκριμένα, δεν στάλθηκαν",sent:"Σταλμένα",rejected:"Απορρίφθηκαν"};
 const KINDS=["Πρώτη επαφή","Μετά από τηλέφωνο","Εκπαιδευτική προσφορά","Υπενθύμιση"];
 const REPLIES=["Ενδιαφέρεται","Ζήτησε προσφορά","Αποδέχτηκε","Θα το δει αργότερα","Απέρριψε","Ζήτησε να μη λαμβάνει μηνύματα"];
-const SECTORS=["Μεταφορές, Ναυτιλία & Ταξίδια","Εστίαση & Τρόφιμα","Ενέργεια, Κατασκευή & Βιομηχανία","Υγεία & Φάρμακο","Ξενοδοχεία & Λιανική","Επαγγελματικές υπηρεσίες","ΜΚΟ & Δημόσιοι φορείς"];
+const SECTORS=["Μεταφορές, Ναυτιλία & Ταξίδια","Εστίαση & Τρόφιμα","Ενέργεια, Κατασκευή & Βιομηχανία","Υγεία & Φάρμακο","Ξενοδοχεία & Λιανική","Επαγγελματικές υπηρεσίες","Πληροφορική (χαμηλή προτεραιότητα)"];
+const REGIONS=["Αττική","Θεσσαλονίκη","Πάτρα","Ηράκλειο","Λάρισα","Βόλος","Ιωάννινα","Χανιά","Καβάλα","Καλαμάτα","Ρόδος","Χαλκίδα"];
 const OPEN=["Χωρίς αποτέλεσμα","Δεν απάντησε","Θα το κάνει αργότερα"];
 
 const S={view:"synopsi",crm:EMPTY,prospects:[],emails:[],searches:[],settings:{},db:null,sample:null,dbState:"loading",
-  pf:{status:"active",sector:"",q:""},ef:"draft",cq:"",panel:null,busy:false,searching:false,session:null,allowed:null,status:{},recover:false,authMsg:""};
+  pf:{status:"active",sector:"",q:"",kind:"",region:"",phone:"",email:"",web:"",channel:"",date:"",score:""},ef:"draft",cq:"",panel:null,busy:false,searching:false,session:null,allowed:null,status:{},recover:false,authMsg:""};
 
 /* ---------- data ---------- */
 let sb=null;
@@ -259,7 +262,7 @@ function render(){
   if(S.dbState==="loading"){m.innerHTML='<p class="empty">Φόρτωση δεδομένων…</p>';return;}
   const warn=S.allowed===false?'<div class="warnbox">Συνδέθηκες, αλλά το email σου δεν είναι στη λίστα όσων έχουν πρόσβαση, γι\' αυτό δεν βλέπεις δεδομένα. Ζήτησε να προστεθεί.</div>':S.dbState==="off"?'<div class="warnbox">Δεν υπάρχει σύνδεση με τη βάση. Τα δεδομένα μπορεί να μην είναι τα τελευταία. Κάνε ανανέωση της σελίδας.</div>':"";
   m.innerHTML=warn+({synopsi:vSummary,"nees-etaireies":vProspects,email:vEmails,anazitiseis:vSearches,"anoixtes-prosfores":vCrm,odigos:vGuide}[S.view]||vSummary)();
-  const sel=$("#pf-status");if(sel){sel.value=S.pf.status;$("#pf-sector").value=S.pf.sector;}
+  Object.keys(S.pf).forEach(k=>{if(k==="q")return;const n=$("#pf-"+k);if(n){n.value=S.pf[k];if(n.value!==S.pf[k]){S.pf[k]=k==="status"?"active":"";n.value=S.pf[k];}}});
   drawPanel();
 }
 function head(t,p,extra){return `<div class="head"><div><h2>${t}</h2><p>${p}</p></div>${extra||""}</div>`;}
@@ -305,17 +308,36 @@ function vSummary(){
   </div>`;
 }
 
+const webState=p=>p.website?(p.verified?"ok":"bad"):"none";
 function vProspects(){
-  const f=S.pf;
-  let L=S.prospects.filter(p=>(f.status==="active"?!["skipped","lost"].includes(p.status):f.status==="all"||p.status===f.status)&&(!f.sector||p.sector===f.sector)&&(!f.q||(p.name||"").toLowerCase().includes(f.q.toLowerCase())));
+  const f=S.pf,P=S.prospects;
+  const uniq=k=>[...new Set(P.map(p=>p[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"el"));
+  const dates=uniq("found_at").reverse();
+  let L=P.filter(p=>(f.status==="active"?!["skipped","lost"].includes(p.status):f.status==="all"||p.status===f.status)
+    &&(!f.sector||p.sector===f.sector)&&(!f.kind||p.legal_form===f.kind)&&(!f.region||(p.region||"")===f.region)
+    &&(!f.phone||(f.phone==="yes")===!!p.phone)&&(!f.email||(f.email==="yes")===!!p.email)&&(!f.web||webState(p)===f.web)
+    &&(!f.channel||(p.channel||"none")===f.channel)&&(!f.date||p.found_at===f.date)
+    &&(!f.score||(f.score==="hi"?p.score>=70:f.score==="mid"?p.score>=50&&p.score<70:(p.score||0)<50))
+    &&(!f.q||(p.name||"").toLowerCase().includes(f.q.toLowerCase())));
   L.sort((a,b)=>(b.score||0)-(a.score||0));
-  return head("Νέες εταιρείες","Ιδιωτικές εταιρείες που βρήκε ο μηχανισμός αναζήτησης. Ο βαθμός δείχνει πόσο πλήρη και αξιόπιστα είναι τα στοιχεία επικοινωνίας και πόσο πιθανό είναι να έχει ομάδα προσωπικού. Πάτα μια γραμμή για λεπτομέρειες και επόμενο βήμα.",searchButtons())+
-  `<div class="bar">
-    <label>Κατάσταση<select id="pf-status" data-keep="0"><option value="active">Ενεργές</option><option value="all">Όλες</option>${Object.keys(ST).map(k=>`<option value="${k}">${ST[k][0]}</option>`).join("")}</select></label>
-    <label>Κλάδος<select id="pf-sector" data-keep="0"><option value="">Όλοι</option>${SECTORS.map(s=>`<option>${esc(s)}</option>`).join("")}</select></label>
-    <label>Αναζήτηση ονόματος<input type="text" id="pf-q" value="${esc(f.q)}"></label>
-  </div>
-  <div class="card tw">${L.length?`<table><thead><tr><th>Βαθμός</th><th>Εταιρεία</th><th>Είδος</th><th>Κλάδος</th><th>Τηλέφωνο</th><th>Email</th><th>Ιστοσελίδα</th><th>Πρώτη επαφή</th><th>Κατάσταση</th><th>Βρέθηκε</th></tr></thead><tbody>${L.map(p=>`<tr data-open="p:${esc(p.id)}"><td><span class="score ${p.score>=70?"hi":""}">${p.score??"-"}</span></td><td><b>${esc(p.name)}</b><div class="kv">${esc(p.city||"")}</div></td><td>${esc(p.legal_form||"-")}</td><td>${esc(p.sector)}</td><td style="white-space:nowrap">${esc(p.phone||"-")}</td><td>${p.email?'<span class="pill good"><i></i>Υπάρχει</span>':'<span class="pill"><i></i>Λείπει</span>'}</td><td>${p.website?(p.verified?'<span class="pill good"><i></i>Ανοίγει</span>':'<span class="pill warn"><i></i>Δεν άνοιξε</span>'):'<span class="pill"><i></i>Λείπει</span>'}</td><td>${p.channel==="email"?"Email":p.channel==="phone"?"Τηλέφωνο":"Δεν ορίστηκε"}</td><td>${pill(p.status)}</td><td>${fmtD(p.found_at)}</td></tr>`).join("")}</tbody></table>`:`<p class="empty">${S.prospects.length?"Καμία εταιρεία με αυτά τα φίλτρα.":"Δεν έχουν βρεθεί ακόμα εταιρείες. Πάτα «Αναζήτηση τώρα» και θα εμφανιστούν εδώ σε 2-3 λεπτά."}</p>`}</div>`;
+  const sel=(k,opts)=>`<select id="pf-${k}" data-keep="0" aria-label="Φίλτρο">${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("")}</select>`;
+  const th=(label,k,opts)=>`<th><div>${label}</div>${sel(k,opts)}</th>`;
+  const yn=[["","Όλα"],["yes","Υπάρχει"],["no","Λείπει"]];
+  const active=Object.keys(f).some(k=>k==="status"?f[k]!=="active":f[k]);
+  return head("Νέες εταιρείες","Ιδιωτικές εταιρείες που βρήκε ο μηχανισμός αναζήτησης. Ο βαθμός δείχνει πόσο πλήρη και αξιόπιστα είναι τα στοιχεία επικοινωνίας και πόσο πιθανό είναι να έχει ομάδα προσωπικού. Κάθε στήλη έχει λίστα για να διαλέγεις τι εμφανίζεται. Πάτα μια γραμμή για λεπτομέρειες.",searchButtons())+
+  `<div class="bar"><label>Αναζήτηση ονόματος<input type="text" id="pf-q" value="${esc(f.q)}"></label><span class="kv">Εμφανίζονται ${L.length} από ${P.length}</span>${active?'<button data-act="pf-clear">Καθαρισμός φίλτρων</button>':""}</div>
+  <div class="card tw">${P.length?`<table class="ft"><thead><tr>
+    ${th("Βαθμός","score",[["","Όλοι"],["hi","70 και πάνω"],["mid","50 έως 69"],["lo","Κάτω από 50"]])}
+    <th><div>Εταιρεία</div></th>
+    ${th("Περιοχή","region",[["","Όλες"],...uniq("region").map(x=>[x,x])])}
+    ${th("Είδος","kind",[["","Όλα"],...uniq("legal_form").map(x=>[x,x])])}
+    ${th("Κλάδος","sector",[["","Όλοι"],...uniq("sector").map(x=>[x,x])])}
+    ${th("Τηλέφωνο","phone",yn)}${th("Email","email",yn)}
+    ${th("Ιστοσελίδα","web",[["","Όλες"],["ok","Ανοίγει"],["bad","Δεν άνοιξε"],["none","Λείπει"]])}
+    ${th("Πρώτη επαφή","channel",[["","Όλες"],["phone","Τηλέφωνο"],["email","Email"],["none","Δεν ορίστηκε"]])}
+    ${th("Κατάσταση","status",[["active","Ενεργές"],["all","Όλες"],...Object.keys(ST).map(k=>[k,ST[k][0]])])}
+    ${th("Ημ. αναζήτησης","date",[["","Όλες"],...dates.map(d=>[d,fmtD(d)])])}
+  </tr></thead><tbody>${L.map(p=>`<tr data-open="p:${esc(p.id)}"><td><span class="score ${p.score>=70?"hi":""}">${p.score??"-"}</span></td><td><b>${esc(p.name)}</b><div class="kv">${esc(p.city||"")}</div></td><td>${esc(p.region||"-")}</td><td>${esc(p.legal_form||"-")}</td><td>${esc(p.sector)}</td><td style="white-space:nowrap">${esc(p.phone||"-")}</td><td>${p.email?'<span class="pill good"><i></i>Υπάρχει</span>':'<span class="pill"><i></i>Λείπει</span>'}</td><td>${p.website?(p.verified?'<span class="pill good"><i></i>Ανοίγει</span>':'<span class="pill warn"><i></i>Δεν άνοιξε</span>'):'<span class="pill"><i></i>Λείπει</span>'}</td><td>${p.channel==="email"?"Email":p.channel==="phone"?"Τηλέφωνο":"Δεν ορίστηκε"}</td><td>${pill(p.status)}</td><td>${fmtD(p.found_at)}</td></tr>`).join("")||`<tr style="cursor:default"><td colspan="11" class="empty">Καμία εταιρεία με αυτά τα φίλτρα.</td></tr>`}</tbody></table>`:`<p class="empty">Δεν έχουν βρεθεί ακόμα εταιρείες. Πάτα «Αναζήτηση τώρα» και θα εμφανιστούν εδώ σε 2-3 λεπτά.</p>`}</div>`;
 }
 
 function vEmails(){
@@ -360,7 +382,7 @@ function vSearches(){
   <div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">Νέα αναζήτηση με δικά σου κριτήρια</h3>
     <div class="form">
       <label>Όνομα αναζήτησης<input type="text" id="s-name" placeholder="π.χ. Ναυτιλιακές Πειραιά"></label>
-      <label>Περιοχή<select id="s-region"><option>Αττική</option><option>Θεσσαλονίκη</option></select></label>
+      <label>Περιοχή<select id="s-region">${REGIONS.map(r=>`<option>${r}</option>`).join("")}</select></label>
       <label>Πόσες εταιρείες<input type="number" id="s-count" value="15" min="5" max="40"></label>
     </div>
     <div style="margin:12px 0 4px" class="kv">Κλάδοι (κανένας = όλοι)</div>
@@ -396,12 +418,13 @@ function vGuide(){
     <li>Ο μηχανισμός αναζήτησης είναι ξεχωριστό πρόγραμμα που τρέχει στο GitHub. Παίρνει ιδιωτικές εταιρείες από το OpenStreetMap, ανοίγει την ιστοσελίδα καθεμιάς για να βρει email και γράφει τα αποτελέσματα στις «Νέες εταιρείες».</li>
     <li><b>Αναζήτηση τώρα</b>: ξεκινά αμέσως τον μηχανισμό. Η αναζήτηση παίρνει ένδειξη «Τρέχει ή περιμένει» και τα αποτελέσματα εμφανίζονται μόνα τους σε 2-3 λεπτά, χωρίς ανανέωση της σελίδας. Αν η άμεση εκκίνηση δεν πετύχει, το αίτημα τρέχει στον επόμενο τακτικό έλεγχο, που γίνεται κάθε 15 λεπτά περίπου.</li>
     <li><b>Αυτόματη αναζήτηση κάθε Δευτέρα</b>: το κουμπί την ενεργοποιεί ή τη βάζει σε παύση για όλες τις εβδομαδιαίες αναζητήσεις.</li>
-    <li>Στις «Αναζητήσεις» φτιάχνεις δικές σου αναζητήσεις: περιοχή (Αττική ή Θεσσαλονίκη), κλάδοι, λέξεις-κλειδιά στο όνομα ή στο είδος της εταιρείας, και πόσες εταιρείες θέλεις. Κάθε μία έχει δικά της κουμπιά «Αναζήτηση τώρα» και «Αυτόματα κάθε Δευτέρα: ΝΑΙ/ΟΧΙ».</li>
+    <li>Στις «Αναζητήσεις» φτιάχνεις δικές σου αναζητήσεις: περιοχή (Αττική, Θεσσαλονίκη και άλλες δέκα μεγάλες πόλεις), κλάδοι, λέξεις-κλειδιά στο όνομα ή στο είδος της εταιρείας, και πόσες εταιρείες θέλεις. Κάθε μία έχει δικά της κουμπιά «Αναζήτηση τώρα» και «Αυτόματα κάθε Δευτέρα: ΝΑΙ/ΟΧΙ».</li>
     <li>Στην κορυφή των «Αναζητήσεων» βλέπεις αν ο μηχανισμός είναι συνδεδεμένος, πότε έλεγξε τελευταία φορά και τι έφερε. Αν μια αναζήτηση αποτύχει, το σφάλμα γράφεται κάτω από τα κριτήριά της.</li>
     <li>Εταιρείες που υπάρχουν ήδη στο CRM ή έχουν βρεθεί ξανά δεν ξαναμπαίνουν. Δημόσιοι φορείς, σύλλογοι και εκπαιδευτήρια εξαιρούνται.</li></ol></div>
-  <div class="card"><h3>3. Βαθμός και στοιχεία</h3><p>Κάθε εταιρεία παίρνει βαθμό 0-100: η ιστοσελίδα ανοίγει 25, υπάρχει τηλέφωνο 15, υπάρχει email 15, είναι εταιρεία και όχι μικρό επαγγελματικό γραφείο 15, η ιστοσελίδα έχει ενότητα για θέσεις εργασίας ή προσωπικό 15, κλάδος με ομάδες γραφείου 15. Από 70 και πάνω εμφανίζεται με μπλε φόντο.</p><p>Ο βαθμός δεν δείχνει αν η εταιρεία θέλει εκπαίδευση. Δείχνει πόσο εύκολο είναι να επικοινωνήσεις και πόσο πιθανό είναι να έχει ομάδα. Το μέγεθος της εταιρείας δεν είναι γνωστό. Τα στοιχεία του OpenStreetMap τα συμπληρώνουν εθελοντές, γι' αυτό επιβεβαίωσε τηλέφωνο και email πριν από την επαφή.</p></div>
+  <div class="card"><h3>3. Βαθμός και στοιχεία</h3><p>Κάθε εταιρεία παίρνει βαθμό 0-100: η ιστοσελίδα ανοίγει 25, υπάρχει τηλέφωνο 15, υπάρχει email 15, είναι εταιρεία και όχι μικρό επαγγελματικό γραφείο 15, η ιστοσελίδα έχει ενότητα για θέσεις εργασίας ή προσωπικό 15, κλάδος με ομάδες γραφείου 15. Από 70 και πάνω εμφανίζεται με μπλε φόντο. Οι εταιρείες πληροφορικής μπαίνουν σε ξεχωριστό κλάδο «Πληροφορική (χαμηλή προτεραιότητα)» και ο βαθμός τους δεν ξεπερνά το 40, γιατί σπάνια ζητούν εκπαίδευση σε Excel και Office.</p><p>Ο βαθμός δεν δείχνει αν η εταιρεία θέλει εκπαίδευση. Δείχνει πόσο εύκολο είναι να επικοινωνήσεις και πόσο πιθανό είναι να έχει ομάδα. Το μέγεθος της εταιρείας δεν είναι γνωστό. Τα στοιχεία του OpenStreetMap τα συμπληρώνουν εθελοντές, γι' αυτό επιβεβαίωσε τηλέφωνο και email πριν από την επαφή.</p></div>
   <div class="card"><h3>4. Έλεγχος εταιρείας και πρώτη επαφή</h3><ol>
-    <li>Στις «Νέες εταιρείες» πάτα μια γραμμή. Ανοίγει πλαίσιο δεξιά με στοιχεία, λόγους και πηγές.</li>
+    <li>Στις «Νέες εταιρείες» κάθε στήλη έχει λίστα φίλτρου: βαθμός, περιοχή, είδος, κλάδος, τηλέφωνο, email, ιστοσελίδα, πρώτη επαφή, κατάσταση και ημερομηνία αναζήτησης. Τα φίλτρα συνδυάζονται. Το «Καθαρισμός φίλτρων» τα μηδενίζει.</li>
+    <li>Πάτα μια γραμμή. Ανοίγει πλαίσιο δεξιά με στοιχεία, ευρήματα του ελέγχου και πηγές.</li>
     <li>Διάλεξε «Τηλέφωνο πρώτα» ή «Απευθείας email». Το διαφημιστικό email χωρίς συγκατάθεση έχει νομικό ρίσκο, γι' αυτό η επιλογή είναι δική σου για κάθε εταιρεία.</li>
     <li>Στο «Επόμενο βήμα» σημείωσε τι έγινε (π.χ. «Έγινε τηλέφωνο», «Δεν ταιριάζει»).</li>
     <li>Στο «Ετοίμασε email από πρότυπο» διάλεξε είδος (πρώτη επαφή, μετά από τηλέφωνο, προσφορά, υπενθύμιση), πρόσθεσε αν θέλεις μια δική σου πρόταση και πάτα «Φτιάξε πρόχειρο».</li></ol></div>
@@ -414,6 +437,7 @@ function vGuide(){
   <div class="card"><h3>7. Σύνοψη και KPIs</h3><p>Πάνω βλέπεις τι περιμένει ενέργεια. Από κάτω: εταιρείες σε επαφή, email που στάλθηκαν, ποσοστό απάντησης, αποδοχή προσφορών, ημέρες ως την απάντηση, νέες συνεργασίες. Δίπλα σε κάποια υπάρχει το ιστορικό του CRM για σύγκριση.</p></div>
   <div class="card"><h3>Πού βρίσκονται τα δεδομένα</h3><p>Η σελίδα φιλοξενείται στο GitHub και δεν περιέχει δεδομένα. Τα δεδομένα είναι σε βάση Supabase στην ΕΕ και φορτώνονται μόνο μετά τη σύνδεση. Η οθόνη ανανεώνεται μόνη της κάθε λεπτό και όταν επιστρέφεις στην καρτέλα.</p></div>
   <div class="card"><h3>Τι άλλαξε</h3><ul>
+    <li>03/12/2026 (δ): φίλτρα με λίστα σε κάθε στήλη των «Νέων εταιρειών» και νέα στήλη «Περιοχή». Το «Βρέθηκε» έγινε «Ημ. αναζήτησης». Προστέθηκαν δέκα ακόμα πόλεις στις αναζητήσεις. Οι εταιρείες πληροφορικής πήγαν σε κλάδο χαμηλής προτεραιότητας. Εξαιρούνται πλέον ιατρεία, ενώσεις και ταμεία.</li>
     <li>03/12/2026 (γ): η «Αναζήτηση τώρα» ξεκινά αμέσως τον μηχανισμό αντί να περιμένει τον έλεγχο των 15 λεπτών. Η οθόνη ανανεώνεται κάθε 15 δευτερόλεπτα όσο τρέχει αναζήτηση.</li>
     <li>03/12/2026 (β): συνδέθηκε ο μηχανισμός αναζήτησης με πηγή το OpenStreetMap. Νέες στήλες στις «Νέες εταιρείες» (είδος, τηλέφωνο, email, ιστοσελίδα). Νέα κάρτα «Κατάσταση μηχανισμού» και νέα φόρμα αναζήτησης με λέξεις-κλειδιά. Ο βαθμός υπολογίζεται με νέους κανόνες.</li>
     <li>03/12/2026: η πλατφόρμα μεταφέρθηκε εκτός Claude (GitHub Pages και Supabase). Προστέθηκε σύνδεση με email και κωδικό. Τα email γράφονται από πρότυπα αντί για Claude. Το «Αναζήτηση τώρα» καταχωρεί αίτημα μέχρι να συνδεθεί ο μηχανισμός αναζήτησης.</li>
@@ -432,7 +456,7 @@ function drawPanel(){
     const src=(p.sources||[]).filter(u=>/^https:\/\//.test(u));
     h=`<div class="row" style="justify-content:space-between"><h2>${esc(p.name)}</h2><button data-act="close">Κλείσιμο</button></div>
     <div class="row"><span class="score ${p.score>=70?"hi":""}">${p.score??"-"}</span>${pill(p.status)}</div>
-    <dl><dt>Είδος</dt><dd>${esc(p.legal_form||"-")}</dd><dt>Κλάδος</dt><dd>${esc(p.sector)}</dd><dt>Διεύθυνση</dt><dd>${esc(p.city||"Δεν βρέθηκε")}</dd>
+    <dl><dt>Είδος</dt><dd>${esc(p.legal_form||"-")}</dd><dt>Κλάδος</dt><dd>${esc(p.sector)}</dd><dt>Περιοχή</dt><dd>${esc(p.region||"-")}</dd><dt>Διεύθυνση</dt><dd>${esc(p.city||"Δεν βρέθηκε")}</dd>
       <dt>Ιστοσελίδα</dt><dd>${/^https:\/\//.test(p.website||"")?`<a href="${esc(p.website)}" target="_blank" rel="noopener">${esc(p.website)}</a>`:esc(p.website||"-")}</dd>
       <dt>Τηλέφωνο</dt><dd>${esc(p.phone||"Δεν βρέθηκε")}</dd><dt>Email</dt><dd>${esc(p.email||"Δεν βρέθηκε")}</dd><dt>Υπεύθυνος</dt><dd>${esc(p.contact||"Δεν βρέθηκε")}</dd></dl>
     <div><h3>Τι βρήκε ο έλεγχος</h3><ul>${(p.reasons||[]).map(r=>`<li>${esc(r)}</li>`).join("")||"<li>-</li>"}</ul></div>
@@ -544,6 +568,7 @@ document.addEventListener("click",async ev=>{
   const a=b.dataset.act,id=b.dataset.id,E=id?S.emails.find(e=>e.id===id):null,ed=id?S.db&&S.db.doc("emails/"+id):null;
   const P=S.panel&&S.panel[0]==="p"?S.prospects.find(x=>x.id===S.panel.slice(2)):null;
   if(a==="close"){S.panel=null;drawPanel();}
+  else if(a==="pf-clear"){S.pf={status:"active",sector:"",q:"",kind:"",region:"",phone:"",email:"",web:"",channel:"",date:"",score:""};render();}
   else if(a==="approve")await w(()=>ed.update({status:"approved",approved_at:new Date().toISOString()}),"Εγκρίθηκε. Θα το βρεις στα εγκεκριμένα.");
   else if(a==="reject")await w(()=>ed.update({status:"rejected"}),"Απορρίφθηκε.");
   else if(a==="undraft")await w(()=>ed.update({status:"draft"}),"Γύρισε στα πρόχειρα.");
@@ -575,8 +600,7 @@ document.addEventListener("click",async ev=>{
 });
 document.addEventListener("change",async ev=>{
   const t=ev.target;
-  if(t.id==="pf-status"){S.pf.status=t.value;render();}
-  else if(t.id==="pf-sector"){S.pf.sector=t.value;render();}
+  if(t.id&&t.id.startsWith("pf-")&&t.id!=="pf-q"){S.pf[t.id.slice(3)]=t.value;render();}
   else if(t.dataset.edit){const e=S.emails.find(x=>x.id===t.dataset.id);if(e&&e[t.dataset.edit]!==t.value)await w(()=>S.db.doc("emails/"+t.dataset.id).update({[t.dataset.edit]:t.value}),"Η αλλαγή αποθηκεύτηκε.");}
   else if(t.dataset.pnotes){const p=S.prospects.find(x=>x.id===S.panel.slice(2));if(p&&p.notes!==t.value)await w(()=>S.db.doc("prospects/"+p.id).update({notes:t.value}),"Οι σημειώσεις αποθηκεύτηκαν.");}
 });
