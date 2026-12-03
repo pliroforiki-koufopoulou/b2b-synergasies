@@ -1,0 +1,25 @@
+name: Δοκιμή πηγών
+on:
+  workflow_dispatch:
+  push:
+    paths: ["scraper/probe.py", ".github/workflows/probe.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: mkdir -p out && python scraper/probe.py out/probe.json
+      - name: Αποθήκευση αποτελέσματος σε ξεχωριστό κλάδο
+        run: |
+          cd out
+          git init -q -b scraper-output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Αποτέλεσμα δοκιμής πηγών"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" scraper-output
