@@ -95,6 +95,7 @@ button:disabled{opacity:.5;cursor:default}
 .mail .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .mail .meta{color:var(--ink-2);font-size:13px}
 .mail input.subj{width:100%;font-weight:600}
+.mail iframe.prev{width:100%;height:520px;border:1px solid var(--line);border-radius:8px;background:#EEF1F6}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .panel{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:var(--surface);border-left:1px solid var(--line);box-shadow:-12px 0 30px rgba(0,0,0,.18);padding:20px;overflow-y:auto;z-index:20;display:grid;gap:14px;align-content:start}
 .panel[hidden]{display:none}
@@ -353,7 +354,9 @@ function mailCard(e){
   const late=e.status==="sent"&&!e.reply&&e.sent_at&&days(e.sent_at,today())>=7;
   let act="";
   if(e.status==="draft")act=`<button class="pri" data-act="approve" data-id="${esc(e.id)}">Έγκριση</button><button class="danger" data-act="reject" data-id="${esc(e.id)}">Απόρριψη</button>`;
-  if(e.status==="approved")act=`<button data-act="copy" data-id="${esc(e.id)}">Αντιγραφή κειμένου</button>${mailto?`<a class="btn" href="${esc(mailto)}">Άνοιγμα στο mail</a>`:""}<button class="pri" data-act="sent" data-id="${esc(e.id)}">Το έστειλα</button><button data-act="undraft" data-id="${esc(e.id)}">Πίσω στα πρόχειρα</button>`;
+  const rich=isRich(e);
+  if(e.status==="approved"&&rich)act=`<button class="pri" data-act="copyrich" data-id="${esc(e.id)}">1. Αντιγραφή με μορφοποίηση</button>${e.to?`<a class="btn" href="${esc("mailto:"+encodeURIComponent(e.to)+"?subject="+encodeURIComponent(e.subject||""))}">2. Άνοιγμα στο mail</a>`:""}<button data-act="sent" data-id="${esc(e.id)}">3. Το έστειλα</button><button data-act="copy" data-id="${esc(e.id)}">Αντιγραφή ως απλό κείμενο</button><button data-act="undraft" data-id="${esc(e.id)}">Πίσω στα πρόχειρα</button>`;
+  else if(e.status==="approved")act=`<button data-act="copy" data-id="${esc(e.id)}">Αντιγραφή κειμένου</button>${mailto?`<a class="btn" href="${esc(mailto)}">Άνοιγμα στο mail</a>`:""}<button class="pri" data-act="sent" data-id="${esc(e.id)}">Το έστειλα</button><button data-act="undraft" data-id="${esc(e.id)}">Πίσω στα πρόχειρα</button>`;
   if(e.status==="rejected")act=`<button data-act="undraft" data-id="${esc(e.id)}">Επαναφορά στα πρόχειρα</button><button class="danger" data-act="del" data-id="${esc(e.id)}">Διαγραφή</button>`;
   const ro=e.status==="sent"||e.status==="rejected"?"readonly":"";
   const reply=e.status==="sent"?(e.reply?`<div class="note"><b>Απάντηση ${fmtD(e.reply.date)}: ${esc(e.reply.result)}</b>${e.reply.text?"<br>"+esc(e.reply.text):""}</div>`:
@@ -362,7 +365,7 @@ function mailCard(e){
     <div class="top"><div><b>${esc(e.company||"")}</b> <span class="pill">${esc(e.kind||"")}</span> ${late?'<span class="pill ser"><i></i>Χωρίς απάντηση 7+ ημέρες</span>':""}</div>
       <div class="meta">Προς: ${e.to?esc(e.to):"<b>λείπει διεύθυνση</b>"} · Γράφτηκε ${fmtD(e.created_at)}${e.sent_at?" · Στάλθηκε "+fmtD(e.sent_at):""}</div></div>
     <input type="text" class="subj" data-edit="subject" data-id="${esc(e.id)}" value="${esc(e.subject||"")}" ${ro} aria-label="Θέμα">
-    <textarea data-edit="body" data-id="${esc(e.id)}" ${ro} aria-label="Κείμενο email">${esc(e.body||"")}</textarea>
+    ${rich?`<iframe class="prev" title="Προεπισκόπηση email" sandbox srcdoc="${esc(firstHtml(e.company||""))}"></iframe><p class="kv" style="margin:0">Προεπισκόπηση. Το κείμενο και τα banners είναι ίδια για όλες τις εταιρείες και δεν αλλάζουν από εδώ. Αλλάζεις μόνο θέμα και παραλήπτη. ${e.status==="approved"?"Πάτα «1. Αντιγραφή με μορφοποίηση», μετά «2. Άνοιγμα στο mail», κάνε επικόλληση (Ctrl+V) στο σώμα του μηνύματος και στείλε το.":""}</p>`:`<textarea data-edit="body" data-id="${esc(e.id)}" ${ro} aria-label="Κείμενο email">${esc(e.body||"")}</textarea>`}
     ${e.status==="draft"||e.status==="approved"?`<label>Παραλήπτης<input type="text" data-edit="to" data-id="${esc(e.id)}" value="${esc(e.to||"")}" placeholder="email παραλήπτη"></label>`:""}
     <div class="row">${act}${t&&e.target_type!=="crm"?`<button data-open="p:${esc(t.id)}">Στοιχεία εταιρείας</button>`:""}</div>${reply}</div>`;
 }
@@ -407,7 +410,7 @@ function searchButtons(){
   return `<div class="row"><button class="pri" data-act="q-now" ${S.searching?"disabled":""}>${S.searching?"Γίνεται αναζήτηση…":"Αναζήτηση τώρα"}</button><button data-act="q-auto" aria-pressed="${on}">Αυτόματη αναζήτηση κάθε Δευτέρα: ${on?"ΕΝΕΡΓΗ":"ΣΕ ΠΑΥΣΗ"}</button></div>`;
 }
 function vGuide(){
-  return head("Οδηγός χρήσης","Πώς δουλεύει η πλατφόρμα, βήμα βήμα. Τελευταία ενημέρωση οδηγού: 03/12/2026.")+
+  return head("Οδηγός χρήσης","Πώς δουλεύει η πλατφόρμα, βήμα βήμα. Τελευταία ενημέρωση οδηγού: 04/12/2026.")+
   `<div class="grid" style="max-width:820px">
   <div class="card"><h3>Τι κάνει η πλατφόρμα</h3><p>Βρίσκει εταιρείες που μοιάζουν με όσες έχουν ήδη πληρώσει για εκπαίδευση, ετοιμάζει email και προσφορές από πρότυπα, και καταγράφει τι στάλθηκε, πότε και τι απάντησαν. Κανένα email δεν φεύγει αυτόματα. Τα στέλνεις εσύ από το δικό σου mail. Η πλατφόρμα δεν χρησιμοποιεί τεχνητή νοημοσύνη στη λειτουργία της.</p></div>
   <div class="card"><h3>1. Σύνδεση</h3><ol>
@@ -432,12 +435,16 @@ function vGuide(){
   <div class="card"><h3>5. Έγκριση και αποστολή email</h3><ol>
     <li>Στο «Email», καρτέλα «Προς έγκριση»: διόρθωσε θέμα, κείμενο και παραλήπτη. Στην προσφορά συμπλήρωσε όσα είναι μέσα σε αγκύλες. Πάτα «Έγκριση» ή «Απόρριψη».</li>
     <li>Στα «Εγκεκριμένα»: πάτα «Αντιγραφή κειμένου» ή «Άνοιγμα στο mail», στείλε το από το mail σου και μετά πάτα «Το έστειλα».</li>
+    <li><b>Email πρώτης επαφής (με banners)</b>: είναι ένα, ίδιο για όλες τις εταιρείες, χωρίς τιμές. Στην κάρτα του βλέπεις προεπισκόπηση αντί για κείμενο. Στα «Εγκεκριμένα» πάτα με τη σειρά «1. Αντιγραφή με μορφοποίηση», «2. Άνοιγμα στο mail» (ανοίγει νέο μήνυμα με παραλήπτη και θέμα), κάνε επικόλληση με Ctrl+V στο σώμα του μηνύματος, στείλε το και πάτα «3. Το έστειλα». Την πρώτη φορά στείλε το στον εαυτό σου για να δεις πώς φτάνει.</li>
+    <li>Το κουμπί «Ζητήστε προσφορά» μέσα στο email ανοίγει στον παραλήπτη νέο μήνυμα προς το info@pliroforikikoufopoulou.gr, με θέμα που γράφει το όνομα της εταιρείας του και έτοιμες γραμμές για υπεύθυνο, τηλέφωνο, αριθμό ατόμων και αντικείμενο. Όταν σας έρθει τέτοιο μήνυμα, κατάγραψέ το στα «Σταλμένα» ως «Ζήτησε προσφορά».</li>
+    <li>Η πλατφόρμα δεν παρακολουθεί αν ένα email ανοίχτηκε. Μετρά μόνο απαντήσεις που καταγράφεις εσύ.</li>
     <li>Στα «Σταλμένα»: όταν απαντήσουν, διάλεξε αποτέλεσμα, ημερομηνία και πάτα «Καταγραφή απάντησης». Αν περάσουν 7 ημέρες χωρίς απάντηση, εμφανίζεται ένδειξη.</li>
     <li>Το όνομα και το τηλέφωνο της υπογραφής ορίζονται στις «Αναζητήσεις», στο κάτω μέρος.</li></ol></div>
   <div class="card"><h3>6. Ανοιχτές προσφορές</h3><p>Εταιρείες από το CRM που πήραν προσφορά και δεν απάντησαν οριστικά. Πάτα μια γραμμή για email υπενθύμισης. Η λίστα είναι στιγμιότυπο από εξαγωγή του CRM και θέλει νέα εξαγωγή για να ανανεωθεί.</p></div>
   <div class="card"><h3>7. Σύνοψη και KPIs</h3><p>Πάνω βλέπεις τι περιμένει ενέργεια. Από κάτω: εταιρείες σε επαφή, email που στάλθηκαν, ποσοστό απάντησης, αποδοχή προσφορών, ημέρες ως την απάντηση, νέες συνεργασίες. Δίπλα σε κάποια υπάρχει το ιστορικό του CRM για σύγκριση.</p></div>
   <div class="card"><h3>Πού βρίσκονται τα δεδομένα</h3><p>Η σελίδα φιλοξενείται στο GitHub και δεν περιέχει δεδομένα. Τα δεδομένα είναι σε βάση Supabase στην ΕΕ και φορτώνονται μόνο μετά τη σύνδεση. Η οθόνη ανανεώνεται μόνη της κάθε λεπτό και όταν επιστρέφεις στην καρτέλα.</p></div>
   <div class="card"><h3>Τι άλλαξε</h3><ul>
+    <li>04/12/2026: νέο email πρώτης επαφής με banners και το logo, ίδιο για όλες τις εταιρείες, χωρίς τιμές. Αντιγράφεται με μορφοποίηση και επικολλάται στο mail. Το κουμπί «Ζητήστε προσφορά» προσυμπληρώνει θέμα με το όνομα της εταιρείας. Αντικατέστησε το παλιό απλό κείμενο πρώτης επαφής.</li>
     <li>03/12/2026 (ζ): αν το OpenStreetMap δεν απαντήσει, η αναζήτηση μένει σε αναμονή και ξαναδοκιμάζεται μόνη της έως 4 φορές. Ο μηχανισμός κρατά αντίγραφο των στοιχείων κάθε περιοχής για 7 ημέρες, ώστε μια βλάβη της πηγής να μη σταματά τις αναζητήσεις.</li>
     <li>03/12/2026 (στ): ο τακτικός έλεγχος κάθε 15 λεπτά και η αυτόματη αναζήτηση της Δευτέρας ξεκινούν πλέον από το ρολόι του Supabase, γιατί το πρόγραμμα του GitHub δεν εκτελούνταν.</li>
     <li>03/12/2026 (ε): τα ενεργά φίλτρα στις «Νέες εταιρείες» παίρνουν μπεζ χρώμα.</li>
@@ -454,7 +461,7 @@ function drawPanel(){
   const el=$("#panel");if(!S.panel){el.hidden=true;el.innerHTML="";return;}
   const [k,id]=[S.panel[0],S.panel.slice(2)];
   let h="";
-  const gen=(label)=>`<div class="card" style="background:var(--surface-2)"><h3 style="margin-bottom:8px">Ετοίμασε email από πρότυπο</h3><div class="row"><select id="g-kind" data-keep="0">${KINDS.map(x=>`<option ${x===label?"selected":""}>${x}</option>`).join("")}</select></div><label style="margin-top:8px">Δική σου πρόταση που θα μπει στο κείμενο (προαιρετικό)<input type="text" id="g-note" placeholder="π.χ. Όπως είπαμε στο τηλέφωνο, αφορά 6 άτομα του λογιστηρίου."></label><div class="row" style="margin-top:10px"><button class="pri" data-act="gen" ${S.busy?"disabled":""}>${S.busy?"Γράφεται…":"Φτιάξε πρόχειρο"}</button><span class="kv">Μπαίνει στα «Προς έγκριση» και το διορθώνεις εκεί.</span></div></div>`;
+  const gen=(label)=>`<div class="card" style="background:var(--surface-2)"><h3 style="margin-bottom:8px">Ετοίμασε email από πρότυπο</h3><div class="row"><select id="g-kind" data-keep="0">${KINDS.map(x=>`<option ${x===label?"selected":""}>${x}</option>`).join("")}</select></div><label style="margin-top:8px">Δική σου πρόταση που θα μπει στο κείμενο (προαιρετικό)<input type="text" id="g-note" placeholder="π.χ. Όπως είπαμε στο τηλέφωνο, αφορά 6 άτομα του λογιστηρίου."></label><div class="row" style="margin-top:10px"><button class="pri" data-act="gen" ${S.busy?"disabled":""}>${S.busy?"Γράφεται…":"Φτιάξε πρόχειρο"}</button><span class="kv">Μπαίνει στα «Προς έγκριση» και το διορθώνεις εκεί. Η «Πρώτη επαφή» είναι το email με τα banners, ίδιο για όλες τις εταιρείες, και δεν παίρνει δική σου πρόταση.</span></div></div>`;
   if(k==="p"){
     const p=S.prospects.find(x=>x.id===id);if(!p){S.panel=null;el.hidden=true;return;}
     const src=(p.sources||[]).filter(u=>/^https:\/\//.test(u));
@@ -483,23 +490,161 @@ function drawPanel(){
 }
 
 /* ---------- email templates (no AI) ---------- */
+const FIRST_SUBJECT="Εκπαίδευση στελεχών σε Excel και Microsoft Office";
+const FIRST_MARK="Η Αξία της Συνεργασίας μας";
+const FIRST_PLAIN=`Καλημέρα σας,
+
+στην Πληροφορική Κουφόπουλου εκπαιδεύουμε στελέχη εταιρειών στα εργαλεία που χρησιμοποιούν κάθε μέρα στη δουλειά τους. Επικοινωνούμε μαζί σας για να δείτε με μια ματιά τι μπορούμε να κάνουμε για τη δική σας ομάδα.
+
+EXCEL ΓΙΑ ΣΤΕΛΕΧΗ
+Βασικό, προχωρημένο και επαγγελματικό επίπεδο. Από τύπους και μορφοποίηση έως συναρτήσεις αναζήτησης, γραφήματα και Συγκεντρωτικούς Πίνακες.
+
+OFFICE ΓΙΑ ΤΟ ΓΡΑΦΕΙΟ
+Word, Outlook, PowerPoint. Έγγραφα, αλληλογραφία και παρουσιάσεις με επαγγελματικό αποτέλεσμα σε λιγότερο χρόνο.
+
+ΠΙΣΤΟΠΟΙΗΣΗ (ΠΡΟΑΙΡΕΤΙΚΑ)
+Online εξέταση από διεθνή φορέα. Πιστοποιητικό χωρίς ημερομηνία λήξης για όσους ολοκληρώνουν το πρόγραμμα.
+
+Η Αξία της Συνεργασίας μας
+- 90+ εταιρείες μάς έχουν εμπιστευτεί την εκπαίδευση των στελεχών τους
+- 15+ χρόνια εμπειρίας σε εταιρικές εκπαιδεύσεις
+- Σύγχρονη εκπαιδευτική μεθοδολογία: AI και εξατομίκευση στο γνωστικό επίπεδο των εκπαιδευόμενων
+- Ευέλικτη μάθηση: Live Online, δια ζώσης, ασύγχρονα ή συνδυαστικά
+- Πρακτική εφαρμογή: ασκήσεις πάνω σε πραγματικές εργασίες γραφείου, όχι μόνο θεωρία
+- Μετρήσιμη πρόοδος: παρακολούθηση της επίδοσης κάθε εκπαιδευόμενου σε όλη τη διάρκεια
+
+Θέλετε προσφορά για τη δική σας ομάδα;
+Απαντήστε σε αυτό το email και θα επικοινωνήσουμε εμείς μαζί σας, ή καλέστε μας. Διαμορφώνουμε κάθε εκπαιδευτικό πρόγραμμα σύμφωνα με τις δικές σας ανάγκες.
+
+Τηλ. 210 4447101
+info@pliroforikikoufopoulou.gr
+pliroforikikoufopoulou.gr
+
+Πληροφορική Κουφόπουλου - Γνώση. Τεχνολογία. Μέλλον.`;
+const isRich=e=>e.kind==="Πρώτη επαφή"&&(e.body||"").includes(FIRST_MARK);
+function reqMailto(n){
+  return "mailto:info@pliroforikikoufopoulou.gr?subject="+encodeURIComponent("Ενδιαφέρον για εκπαίδευση στελεχών"+(n?" - "+n:""))+"&body="+encodeURIComponent("Εταιρεία: "+(n||"")+"\nΥπεύθυνος επικοινωνίας: \nΤηλέφωνο: \nΑριθμός ατόμων: \nΑντικείμενο που μας ενδιαφέρει: \n\nΣχόλια: ");
+}
+function firstHtml(n){return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#EEF1F6" style="background:#EEF1F6;">
+<tr><td align="center" style="padding:24px 12px;">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#FFFFFF;border:1px solid #D9DFE8;">
+  <tr><td style="padding:18px 28px;border-bottom:3px solid #1E2452;">
+    <img src="https://pliroforiki-koufopoulou.github.io/b2b-synergasies/assets/logo-email.png" width="300" alt="Πληροφορική Κουφόπουλου - Γνώση. Τεχνολογία. Μέλλον." style="display:block;width:300px;max-width:100%;height:auto;border:0;">
+  </td></tr>
+  <tr><td bgcolor="#1E2452" style="background:#1E2452;padding:30px 28px;">
+    <div style="font:bold 24px/1.25 Arial,Helvetica,sans-serif;color:#FFFFFF;">Εκπαίδευση στελεχών σε Excel και Microsoft Office</div>
+    <div style="font:15px/1.5 Arial,Helvetica,sans-serif;color:#C9D6EA;padding-top:10px;">Προγράμματα για εταιρείες, προσαρμοσμένα στο επίπεδο και στο αντικείμενο εργασίας κάθε ομάδας.</div>
+  </td></tr>
+  <tr><td style="padding:26px 28px 8px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#1F2937;">
+    Καλημέρα σας,<br><br>
+    στην Πληροφορική Κουφόπουλου εκπαιδεύουμε στελέχη εταιρειών στα εργαλεία που χρησιμοποιούν κάθε μέρα στη δουλειά τους. Επικοινωνούμε μαζί σας για να δείτε με μια ματιά τι μπορούμε να κάνουμε για τη δική σας ομάδα.
+  </td></tr>
+  <tr><td style="padding:14px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
+      <tr><td width="8" bgcolor="#1E2452" style="width:8px;background:#1E2452;font-size:0;line-height:0;">&nbsp;</td>
+      <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
+        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#1E2452;">EXCEL ΓΙΑ ΣΤΕΛΕΧΗ</div>
+        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Βασικό · Προχωρημένο · Επαγγελματικό επίπεδο</div>
+        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Από τύπους και μορφοποίηση έως συναρτήσεις αναζήτησης, γραφήματα και Συγκεντρωτικούς Πίνακες.</div>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:12px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
+      <tr><td width="8" bgcolor="#2E78C2" style="width:8px;background:#2E78C2;font-size:0;line-height:0;">&nbsp;</td>
+      <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
+        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#2E78C2;">OFFICE ΓΙΑ ΤΟ ΓΡΑΦΕΙΟ</div>
+        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Word · Outlook · PowerPoint</div>
+        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Έγγραφα, αλληλογραφία και παρουσιάσεις με επαγγελματικό αποτέλεσμα σε λιγότερο χρόνο.</div>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:12px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
+      <tr><td width="8" bgcolor="#4B2A99" style="width:8px;background:#4B2A99;font-size:0;line-height:0;">&nbsp;</td>
+      <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
+        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#4B2A99;">ΠΙΣΤΟΠΟΙΗΣΗ · ΠΡΟΑΙΡΕΤΙΚΑ</div>
+        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Online εξέταση από διεθνή φορέα</div>
+        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Πιστοποιητικό χωρίς ημερομηνία λήξης για όσους ολοκληρώνουν το πρόγραμμα.</div>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:26px 28px 0;">
+    <div style="font:bold 16px Arial,Helvetica,sans-serif;color:#1E2452;padding-bottom:10px;">Η Αξία της Συνεργασίας μας</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td width="50%" valign="top" style="padding:0 8px 14px 0;">
+          <div style="font:bold 22px Arial,Helvetica,sans-serif;color:#2E78C2;">90+</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">εταιρείες μάς έχουν εμπιστευτεί την εκπαίδευση των στελεχών τους</div>
+        </td>
+        <td width="50%" valign="top" style="padding:0 0 14px 8px;">
+          <div style="font:bold 22px Arial,Helvetica,sans-serif;color:#2E78C2;">15+ χρόνια</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">εμπειρίας σε εταιρικές εκπαιδεύσεις</div>
+        </td>
+      </tr>
+      <tr>
+        <td width="50%" valign="top" style="padding:0 8px 14px 0;">
+          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Σύγχρονη εκπαιδευτική μεθοδολογία</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">AI και εξατομίκευση στο γνωστικό επίπεδο των εκπαιδευόμενων.</div>
+        </td>
+        <td width="50%" valign="top" style="padding:0 0 14px 8px;">
+          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Ευέλικτη μάθηση</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Live Online, δια ζώσης, ασύγχρονα ή συνδυαστικά.</div>
+        </td>
+      </tr>
+      <tr>
+        <td width="50%" valign="top" style="padding:0 8px 0 0;">
+          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Πρακτική εφαρμογή</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Ασκήσεις πάνω σε πραγματικές εργασίες γραφείου, όχι μόνο θεωρία.</div>
+        </td>
+        <td width="50%" valign="top" style="padding:0 0 0 8px;">
+          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Μετρήσιμη πρόοδος</div>
+          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Παρακολούθηση της επίδοσης κάθε εκπαιδευόμενου σε όλη τη διάρκεια.</div>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+  <tr><td style="padding:28px 28px 30px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E2452" style="background:#1E2452;">
+      <tr><td align="center" style="padding:24px 22px;">
+        <div style="font:bold 19px/1.3 Arial,Helvetica,sans-serif;color:#FFFFFF;">Θέλετε προσφορά για τη δική σας ομάδα;</div>
+        <div style="font:14px/1.6 Arial,Helvetica,sans-serif;color:#C9D6EA;padding:8px 0 16px;">Απαντήστε σε αυτό το email και θα επικοινωνήσουμε εμείς μαζί σας, ή καλέστε μας. Διαμορφώνουμε κάθε εκπαιδευτικό πρόγραμμα σύμφωνα με τις δικές σας ανάγκες.</div>
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+          <td bgcolor="#C2611A" style="background:#C2611A;padding:12px 26px;">
+            <a href="${esc(reqMailto(n))}" style="font:bold 15px Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;">Ζητήστε προσφορά</a>
+          </td>
+        </tr></table>
+        <div style="font:14px/1.7 Arial,Helvetica,sans-serif;color:#FFFFFF;padding-top:16px;">Τηλ. <a href="tel:+302104447101" style="color:#FFFFFF;text-decoration:none;">210 4447101</a> &nbsp;·&nbsp; <a href="mailto:info@pliroforikikoufopoulou.gr" style="color:#FFFFFF;">info@pliroforikikoufopoulou.gr</a> &nbsp;·&nbsp; <a href="https://pliroforikikoufopoulou.gr" style="color:#FFFFFF;">pliroforikikoufopoulou.gr</a></div>
+      </td></tr>
+    </table>
+  </td></tr>
+  <tr><td bgcolor="#F5F8FC" style="background:#F5F8FC;border-top:1px solid #D9DFE8;padding:16px 28px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#6B778C;">
+    <b style="color:#4A5568;">Πληροφορική Κουφόπουλου</b> · <span style="color:#C2611A;">Γνώση. Τεχνολογία. Μέλλον.</span><br>
+    Κέντρο εκπαίδευσης και πιστοποίησης στην πληροφορική και στα αγγλικά, με προγράμματα για ιδιώτες και επιχειρήσεις.
+  </td></tr>
+
+</table>
+
+</td></tr>
+</table>`;}
+async function copyRich(E){
+  const html=firstHtml(E.company||"");
+  try{
+    await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([E.body||""],{type:"text/plain"})})]);
+    return true;
+  }catch(e){}
+  const d=document.createElement("div");d.contentEditable="true";d.style.cssText="position:fixed;left:-9999px;top:0;width:640px;background:#fff";d.innerHTML=html;document.body.appendChild(d);
+  const r=document.createRange();r.selectNodeContents(d);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  sel.removeAllRanges();d.remove();return ok;
+}
 function template(kind,o,isP,note){
   const st=S.settings||{},n=o.name;
   const sig=`Με εκτίμηση,\n${st.sender||"[Όνομα]"}${st.role?"\n"+st.role:""}\nΠληροφορική Κουφόπουλου${st.phone?"\nΤηλ. "+st.phone:""}\npliroforikikoufopoulou.gr`;
   const extra=note?note+"\n\n":"";
   const T={
-  "Πρώτη επαφή":[`Εκπαίδευση Excel και Office για την ομάδα της ${n}`,
-`Καλημέρα σας,
-
-σας γράφω από την Πληροφορική Κουφόπουλου, πιστοποιημένο κέντρο εκπαίδευσης υπολογιστών στην Αθήνα. Εκπαιδεύουμε ομάδες εταιρειών σε Excel και Microsoft Office, στον χώρο σας, online ή στο κέντρο μας.
-
-Πριν ξεκινήσουμε κάνουμε ένα σύντομο τεστ επιπέδου, ώστε κάθε ομάδα να δουλέψει πάνω σε όσα χρειάζεται πραγματικά στη δουλειά της.
-
-${extra}Αν έχει ενδιαφέρον για την ${n}, μπορούμε να τα πούμε 10 λεπτά στο τηλέφωνο όποτε σας βολεύει;
-
-Αν δεν θέλετε να λαμβάνετε μηνύματα από εμάς, απαντήστε μου και δεν θα σας ενοχλήσω ξανά.
-
-${sig}`],
+  "Πρώτη επαφή":[FIRST_SUBJECT,FIRST_PLAIN],
   "Μετά από τηλέφωνο":[`Σε συνέχεια της επικοινωνίας μας - εκπαίδευση προσωπικού`,
 `Καλημέρα σας,
 
@@ -577,6 +722,7 @@ document.addEventListener("click",async ev=>{
   else if(a==="reject")await w(()=>ed.update({status:"rejected"}),"Απορρίφθηκε.");
   else if(a==="undraft")await w(()=>ed.update({status:"draft"}),"Γύρισε στα πρόχειρα.");
   else if(a==="del")await w(()=>ed.delete(),"Διαγράφηκε.");
+  else if(a==="copyrich"){toast(await copyRich(E)?"Αντιγράφηκε με μορφοποίηση. Κάνε επικόλληση (Ctrl+V) στο νέο μήνυμα.":"Η αντιγραφή δεν επιτράπηκε από τον browser. Δοκίμασε από Chrome ή Edge.");}
   else if(a==="copy"){try{await navigator.clipboard.writeText("Προς: "+(E.to||"")+"\nΘέμα: "+(E.subject||"")+"\n\n"+(E.body||""));toast("Αντιγράφηκε.");}catch(e){toast("Η αντιγραφή δεν επιτράπηκε. Επίλεξε το κείμενο με το χέρι.");}}
   else if(a==="sent"){if(await w(()=>ed.update({status:"sent",sent_at:new Date().toISOString()}),"Καταγράφηκε ως σταλμένο.")){const t=target(E);if(t&&E.target_type!=="crm")await setProspect(t,{status:E.kind==="Εκπαιδευτική προσφορά"?"offer":(["replied","offer","won"].includes(t.status)?t.status:"emailed")},"Στάλθηκε email: "+E.kind);}}
   else if(a==="reply"||a==="noreply"){
