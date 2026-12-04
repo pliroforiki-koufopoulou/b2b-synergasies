@@ -444,6 +444,7 @@ function vGuide(){
   <div class="card"><h3>7. Σύνοψη και KPIs</h3><p>Πάνω βλέπεις τι περιμένει ενέργεια. Από κάτω: εταιρείες σε επαφή, email που στάλθηκαν, ποσοστό απάντησης, αποδοχή προσφορών, ημέρες ως την απάντηση, νέες συνεργασίες. Δίπλα σε κάποια υπάρχει το ιστορικό του CRM για σύγκριση.</p></div>
   <div class="card"><h3>Πού βρίσκονται τα δεδομένα</h3><p>Η σελίδα φιλοξενείται στο GitHub και δεν περιέχει δεδομένα. Τα δεδομένα είναι σε βάση Supabase στην ΕΕ και φορτώνονται μόνο μετά τη σύνδεση. Η οθόνη ανανεώνεται μόνη της κάθε λεπτό και όταν επιστρέφεις στην καρτέλα.</p></div>
   <div class="card"><h3>Τι άλλαξε</h3><ul>
+    <li>04/12/2026 (β): το email πρώτης επαφής ξαναγράφτηκε ώστε χρώματα, μεγέθη και σύνδεσμοι να μένουν ίδια μετά την επικόλληση σε Gmail και Outlook.</li>
     <li>04/12/2026: νέο email πρώτης επαφής με banners και το logo, ίδιο για όλες τις εταιρείες, χωρίς τιμές. Αντιγράφεται με μορφοποίηση και επικολλάται στο mail. Το κουμπί «Ζητήστε προσφορά» προσυμπληρώνει θέμα με το όνομα της εταιρείας. Αντικατέστησε το παλιό απλό κείμενο πρώτης επαφής.</li>
     <li>03/12/2026 (ζ): αν το OpenStreetMap δεν απαντήσει, η αναζήτηση μένει σε αναμονή και ξαναδοκιμάζεται μόνη της έως 4 φορές. Ο μηχανισμός κρατά αντίγραφο των στοιχείων κάθε περιοχής για 7 ημέρες, ώστε μια βλάβη της πηγής να μη σταματά τις αναζητήσεις.</li>
     <li>03/12/2026 (στ): ο τακτικός έλεγχος κάθε 15 λεπτά και η αυτόματη αναζήτηση της Δευτέρας ξεκινούν πλέον από το ρολόι του Supabase, γιατί το πρόγραμμα του GitHub δεν εκτελούνταν.</li>
@@ -533,20 +534,20 @@ function firstHtml(n){return `<table role="presentation" width="100%" cellpaddin
     <img src="https://pliroforiki-koufopoulou.github.io/b2b-synergasies/assets/logo-email.png" width="300" alt="Πληροφορική Κουφόπουλου - Γνώση. Τεχνολογία. Μέλλον." style="display:block;width:300px;max-width:100%;height:auto;border:0;">
   </td></tr>
   <tr><td bgcolor="#1E2452" style="background:#1E2452;padding:30px 28px;">
-    <div style="font:bold 24px/1.25 Arial,Helvetica,sans-serif;color:#FFFFFF;">Εκπαίδευση στελεχών σε Excel και Microsoft Office</div>
-    <div style="font:15px/1.5 Arial,Helvetica,sans-serif;color:#C9D6EA;padding-top:10px;">Προγράμματα για εταιρείες, προσαρμοσμένα στο επίπεδο και στο αντικείμενο εργασίας κάθε ομάδας.</div>
+    <div style="margin:0;font-size:24px;line-height:1.25;"><font face="Arial, Helvetica, sans-serif" color="#FFFFFF"><span style="font-family:Arial,Helvetica,sans-serif;font-size:24px;line-height:1.25;color:#FFFFFF;font-weight:bold;"><b>Εκπαίδευση στελεχών σε Excel και Microsoft Office</b></span></font></div>
+    <div style="margin:0;padding-top:10px;font-size:15px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#C9D6EA"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#C9D6EA;">Προγράμματα για εταιρείες, προσαρμοσμένα στο επίπεδο και στο αντικείμενο εργασίας κάθε ομάδας.</span></font></div>
   </td></tr>
-  <tr><td style="padding:26px 28px 8px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#1F2937;">
+  <tr><td style="padding:26px 28px 8px;"><font face="Arial, Helvetica, sans-serif" color="#1F2937"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1F2937;">
     Καλημέρα σας,<br><br>
     στην Πληροφορική Κουφόπουλου εκπαιδεύουμε στελέχη εταιρειών στα εργαλεία που χρησιμοποιούν κάθε μέρα στη δουλειά τους. Επικοινωνούμε μαζί σας για να δείτε με μια ματιά τι μπορούμε να κάνουμε για τη δική σας ομάδα.
-  </td></tr>
+  </span></font></td></tr>
   <tr><td style="padding:14px 28px 0;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
       <tr><td width="8" bgcolor="#1E2452" style="width:8px;background:#1E2452;font-size:0;line-height:0;">&nbsp;</td>
       <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
-        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#1E2452;">EXCEL ΓΙΑ ΣΤΕΛΕΧΗ</div>
-        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Βασικό · Προχωρημένο · Επαγγελματικό επίπεδο</div>
-        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Από τύπους και μορφοποίηση έως συναρτήσεις αναζήτησης, γραφήματα και Συγκεντρωτικούς Πίνακες.</div>
+        <div style="margin:0;font-size:11px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;color:#1E2452;font-weight:bold;letter-spacing:1px;"><b>EXCEL ΓΙΑ ΣΤΕΛΕΧΗ</b></span></font></div>
+        <div style="margin:0;padding-top:5px;font-size:17px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Βασικό · Προχωρημένο · Επαγγελματικό επίπεδο</b></span></font></div>
+        <div style="margin:0;padding-top:6px;font-size:14px;line-height:1.55;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#374151;">Από τύπους και μορφοποίηση έως συναρτήσεις αναζήτησης, γραφήματα και Συγκεντρωτικούς Πίνακες.</span></font></div>
       </td></tr>
     </table>
   </td></tr>
@@ -554,9 +555,9 @@ function firstHtml(n){return `<table role="presentation" width="100%" cellpaddin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
       <tr><td width="8" bgcolor="#2E78C2" style="width:8px;background:#2E78C2;font-size:0;line-height:0;">&nbsp;</td>
       <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
-        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#2E78C2;">OFFICE ΓΙΑ ΤΟ ΓΡΑΦΕΙΟ</div>
-        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Word · Outlook · PowerPoint</div>
-        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Έγγραφα, αλληλογραφία και παρουσιάσεις με επαγγελματικό αποτέλεσμα σε λιγότερο χρόνο.</div>
+        <div style="margin:0;font-size:11px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#2E78C2"><span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;color:#2E78C2;font-weight:bold;letter-spacing:1px;"><b>OFFICE ΓΙΑ ΤΟ ΓΡΑΦΕΙΟ</b></span></font></div>
+        <div style="margin:0;padding-top:5px;font-size:17px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Word · Outlook · PowerPoint</b></span></font></div>
+        <div style="margin:0;padding-top:6px;font-size:14px;line-height:1.55;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#374151;">Έγγραφα, αλληλογραφία και παρουσιάσεις με επαγγελματικό αποτέλεσμα σε λιγότερο χρόνο.</span></font></div>
       </td></tr>
     </table>
   </td></tr>
@@ -564,43 +565,43 @@ function firstHtml(n){return `<table role="presentation" width="100%" cellpaddin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #D9DFE8;">
       <tr><td width="8" bgcolor="#4B2A99" style="width:8px;background:#4B2A99;font-size:0;line-height:0;">&nbsp;</td>
       <td bgcolor="#F5F8FC" style="background:#F5F8FC;padding:16px 18px;">
-        <div style="font:bold 11px Arial,Helvetica,sans-serif;letter-spacing:1px;color:#4B2A99;">ΠΙΣΤΟΠΟΙΗΣΗ · ΠΡΟΑΙΡΕΤΙΚΑ</div>
-        <div style="font:bold 17px/1.3 Arial,Helvetica,sans-serif;color:#1E2452;padding-top:5px;">Online εξέταση από διεθνή φορέα</div>
-        <div style="font:14px/1.55 Arial,Helvetica,sans-serif;color:#374151;padding-top:6px;">Πιστοποιητικό χωρίς ημερομηνία λήξης για όσους ολοκληρώνουν το πρόγραμμα.</div>
+        <div style="margin:0;font-size:11px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#4B2A99"><span style="font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.3;color:#4B2A99;font-weight:bold;letter-spacing:1px;"><b>ΠΙΣΤΟΠΟΙΗΣΗ · ΠΡΟΑΙΡΕΤΙΚΑ</b></span></font></div>
+        <div style="margin:0;padding-top:5px;font-size:17px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Online εξέταση από διεθνή φορέα</b></span></font></div>
+        <div style="margin:0;padding-top:6px;font-size:14px;line-height:1.55;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:#374151;">Πιστοποιητικό χωρίς ημερομηνία λήξης για όσους ολοκληρώνουν το πρόγραμμα.</span></font></div>
       </td></tr>
     </table>
   </td></tr>
   <tr><td style="padding:26px 28px 0;">
-    <div style="font:bold 16px Arial,Helvetica,sans-serif;color:#1E2452;padding-bottom:10px;">Η Αξία της Συνεργασίας μας</div>
+    <div style="margin:0;padding-bottom:10px;font-size:16px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Η Αξία της Συνεργασίας μας</b></span></font></div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
         <td width="50%" valign="top" style="padding:0 8px 14px 0;">
-          <div style="font:bold 22px Arial,Helvetica,sans-serif;color:#2E78C2;">90+</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">εταιρείες μάς έχουν εμπιστευτεί την εκπαίδευση των στελεχών τους</div>
+          <div style="margin:0;font-size:22px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#2E78C2"><span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.3;color:#2E78C2;font-weight:bold;"><b>90+</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">εταιρείες μάς έχουν εμπιστευτεί την εκπαίδευση των στελεχών τους</span></font></div>
         </td>
         <td width="50%" valign="top" style="padding:0 0 14px 8px;">
-          <div style="font:bold 22px Arial,Helvetica,sans-serif;color:#2E78C2;">15+ χρόνια</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">εμπειρίας σε εταιρικές εκπαιδεύσεις</div>
+          <div style="margin:0;font-size:22px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#2E78C2"><span style="font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:1.3;color:#2E78C2;font-weight:bold;"><b>15+ χρόνια</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">εμπειρίας σε εταιρικές εκπαιδεύσεις</span></font></div>
         </td>
       </tr>
       <tr>
         <td width="50%" valign="top" style="padding:0 8px 14px 0;">
-          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Σύγχρονη εκπαιδευτική μεθοδολογία</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">AI και εξατομίκευση στο γνωστικό επίπεδο των εκπαιδευόμενων.</div>
+          <div style="margin:0;font-size:15px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Σύγχρονη εκπαιδευτική μεθοδολογία</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">AI και εξατομίκευση στο γνωστικό επίπεδο των εκπαιδευόμενων.</span></font></div>
         </td>
         <td width="50%" valign="top" style="padding:0 0 14px 8px;">
-          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Ευέλικτη μάθηση</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Live Online, δια ζώσης, ασύγχρονα ή συνδυαστικά.</div>
+          <div style="margin:0;font-size:15px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Ευέλικτη μάθηση</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">Live Online, δια ζώσης, ασύγχρονα ή συνδυαστικά.</span></font></div>
         </td>
       </tr>
       <tr>
         <td width="50%" valign="top" style="padding:0 8px 0 0;">
-          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Πρακτική εφαρμογή</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Ασκήσεις πάνω σε πραγματικές εργασίες γραφείου, όχι μόνο θεωρία.</div>
+          <div style="margin:0;font-size:15px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Πρακτική εφαρμογή</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">Ασκήσεις πάνω σε πραγματικές εργασίες γραφείου, όχι μόνο θεωρία.</span></font></div>
         </td>
         <td width="50%" valign="top" style="padding:0 0 0 8px;">
-          <div style="font:bold 15px Arial,Helvetica,sans-serif;color:#1E2452;">Μετρήσιμη πρόοδος</div>
-          <div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:#374151;">Παρακολούθηση της επίδοσης κάθε εκπαιδευόμενου σε όλη τη διάρκεια.</div>
+          <div style="margin:0;font-size:15px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#1E2452"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.3;color:#1E2452;font-weight:bold;"><b>Μετρήσιμη πρόοδος</b></span></font></div>
+          <div style="margin:0;font-size:14px;line-height:1.5;"><font face="Arial, Helvetica, sans-serif" color="#374151"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#374151;">Παρακολούθηση της επίδοσης κάθε εκπαιδευόμενου σε όλη τη διάρκεια.</span></font></div>
         </td>
       </tr>
     </table>
@@ -608,21 +609,21 @@ function firstHtml(n){return `<table role="presentation" width="100%" cellpaddin
   <tr><td style="padding:28px 28px 30px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#1E2452" style="background:#1E2452;">
       <tr><td align="center" style="padding:24px 22px;">
-        <div style="font:bold 19px/1.3 Arial,Helvetica,sans-serif;color:#FFFFFF;">Θέλετε προσφορά για τη δική σας ομάδα;</div>
-        <div style="font:14px/1.6 Arial,Helvetica,sans-serif;color:#C9D6EA;padding:8px 0 16px;">Απαντήστε σε αυτό το email και θα επικοινωνήσουμε εμείς μαζί σας, ή καλέστε μας. Διαμορφώνουμε κάθε εκπαιδευτικό πρόγραμμα σύμφωνα με τις δικές σας ανάγκες.</div>
+        <div align="center" style="text-align:center;margin:0;font-size:19px;line-height:1.3;"><font face="Arial, Helvetica, sans-serif" color="#FFFFFF"><span style="font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.3;color:#FFFFFF;font-weight:bold;"><b>Θέλετε προσφορά για τη δική σας ομάδα;</b></span></font></div>
+        <div align="center" style="text-align:center;margin:0;padding:8px 0 16px;font-size:14px;line-height:1.6;"><font face="Arial, Helvetica, sans-serif" color="#C9D6EA"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#C9D6EA;">Απαντήστε σε αυτό το email και θα επικοινωνήσουμε εμείς μαζί σας, ή καλέστε μας. Διαμορφώνουμε κάθε εκπαιδευτικό πρόγραμμα σύμφωνα με τις δικές σας ανάγκες.</span></font></div>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
           <td bgcolor="#C2611A" style="background:#C2611A;padding:12px 26px;">
-            <a href="${esc(reqMailto(n))}" style="font:bold 15px Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;">Ζητήστε προσφορά</a>
+            <a href="${esc(reqMailto(n))}" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;"><font face="Arial, Helvetica, sans-serif" color="#FFFFFF"><span style="font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;"><b>Ζητήστε προσφορά</b></span></font></a>
           </td>
         </tr></table>
-        <div style="font:14px/1.7 Arial,Helvetica,sans-serif;color:#FFFFFF;padding-top:16px;">Τηλ. <a href="tel:+302104447101" style="color:#FFFFFF;text-decoration:none;">210 4447101</a> &nbsp;·&nbsp; <a href="mailto:info@pliroforikikoufopoulou.gr" style="color:#FFFFFF;">info@pliroforikikoufopoulou.gr</a> &nbsp;·&nbsp; <a href="https://pliroforikikoufopoulou.gr" style="color:#FFFFFF;">pliroforikikoufopoulou.gr</a></div>
+        <div align="center" style="text-align:center;margin:0;padding-top:16px;font-size:14px;line-height:1.7;"><font face="Arial, Helvetica, sans-serif" color="#FFFFFF"><span style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.7;color:#FFFFFF;">Τηλ.&nbsp;<a href="tel:+302104447101" style="color:#FFFFFF;text-decoration:none;"><font color="#FFFFFF"><span style="color:#FFFFFF;">210&nbsp;4447101</span></font></a><br><a href="mailto:info@pliroforikikoufopoulou.gr" style="color:#FFFFFF;text-decoration:underline;"><font color="#FFFFFF"><span style="color:#FFFFFF;">info@pliroforikikoufopoulou.gr</span></font></a><br><a href="https://pliroforikikoufopoulou.gr" style="color:#FFFFFF;text-decoration:underline;"><font color="#FFFFFF"><span style="color:#FFFFFF;">pliroforikikoufopoulou.gr</span></font></a></span></font></div>
       </td></tr>
     </table>
   </td></tr>
-  <tr><td bgcolor="#F5F8FC" style="background:#F5F8FC;border-top:1px solid #D9DFE8;padding:16px 28px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#6B778C;">
-    <b style="color:#4A5568;">Πληροφορική Κουφόπουλου</b> · <span style="color:#C2611A;">Γνώση. Τεχνολογία. Μέλλον.</span><br>
+  <tr><td bgcolor="#F5F8FC" style="background:#F5F8FC;border-top:1px solid #D9DFE8;padding:16px 28px;"><font face="Arial, Helvetica, sans-serif" color="#6B778C"><span style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#6B778C;">
+    <font color="#4A5568"><b style="color:#4A5568;">Πληροφορική Κουφόπουλου</b></font> · <font color="#C2611A"><span style="color:#C2611A;">Γνώση. Τεχνολογία. Μέλλον.</span></font><br>
     Κέντρο εκπαίδευσης και πιστοποίησης στην πληροφορική και στα αγγλικά, με προγράμματα για ιδιώτες και επιχειρήσεις.
-  </td></tr>
+  </span></font></td></tr>
 
 </table>
 
